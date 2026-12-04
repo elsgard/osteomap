@@ -1,8 +1,9 @@
 # Scientific validation (must be done before publishing)
 
 **Status: NOT VALIDATED.** Everything below was written by a software developer and an AI assistant.
-Before the tool, a paper or the GitHub link goes public, a zooarchaeologist (the PhD) must go through
-this list, correct what is wrong, and sign it off at the bottom. Nothing in the tool should be described
+Before the tool, a paper or the GitHub link goes public, a scientific reviewer must go through
+this list, correct what is wrong, and sign it off at the bottom. No particular degree is required; the reviewer's name and title are
+recorded in `docs/approvals.md`. Nothing in the tool should be described
 as a method until then.
 
 How to use this file: each item states **what the tool does now** (the "as built" behaviour, taken from the
@@ -60,7 +61,7 @@ Code: `compute()` in `src/region-mapper.html`.
 - [ ] Should rows with an empty element count towards "all" (as unidentified)?
 - [ ] Should non-integer, negative or unparseable NISP values be rejected with a visible error instead
       of being read leniently? (Recommendation: yes. Show a list of rejected rows.)
-- [ ] Is one-row-per-specimen with "(count rows)" equivalent to NISP in the PhD's recording system?
+- [ ] Is one-row-per-specimen with "(count rows)" equivalent to NISP in the users' recording systems?
       Refits, conjoined fragments and specimens with count > 1 per row all matter here.
 
 ## 3. Assigning elements to regions
@@ -100,7 +101,7 @@ Code: `compute()` in `src/region-mapper.html`.
       or the cranial groupings used in processing studies), and the scheme is cited.
 - [ ] Borderline placements: otoliths (cranium?), lacrimal/infraorbitals, hyomandibular, posttemporal
       (cranial or girdle?), urohyal, ribs and epipleurals, urostyle in perciforms, "spine" (too generic?).
-- [ ] Element names match the PhD's recording protocol and the terms used in the literature. Add the
+- [ ] Element names match the users' recording protocols and the terms used in the literature. Add the
       synonyms and the Swedish names that will appear in real databases.
 - [ ] The **drawing** is an original schematic with perch-like proportions: 21 abdominal + 20 caudal vertebrae,
       a spiny and a soft dorsal fin, and a forked caudal fin. Verify the vertebral counts and fin formulae for
@@ -156,7 +157,7 @@ Expected: mapped = 72, all = 82.
 
 `tests/smoke_test.py` checks the "% of mapped" column. **To check:**
 
-- [ ] The PhD agrees these are the *right* answers, not just what the code does. If the treatment of the
+- [ ] The reviewer agrees these are the *right* answers, not just what the code does. If the treatment of the
       blank-element row or the blank NISP should change (section 2), update this table and the test together.
 - [ ] The end-to-end check against peer-reviewed published assemblages is a separate step, done after technical
       verification: see `docs/reference-data-verification.md`.
@@ -171,7 +172,7 @@ Expected: mapped = 72, all = 82.
   mammalian species. *Internet Archaeology* 28. doi:10.11141/ia.28.4 (closest prior tool; must be cited)
 - Yvinec, J.-H. et al. (2007): skeletal templates for archaeozoology, cited by Orton (2010). Check the exact reference.
 - Fish body-part representation and processing studies (cranial vs. postcranial ratios, e.g. for dried fish
-  trade): the PhD should pick the standard references for the region and period.
+  trade): the reviewer should pick the standard references for the region and period.
 
 ## 8. Things the paper must state
 
@@ -187,7 +188,7 @@ Expected: mapped = 72, all = 82.
 Record each sign-off in `docs/approvals.md` too (name, role, affiliation, commit reviewed, evidence).
 That log is the source of truth; this table is a summary.
 
-| Section | Checked by (name, role) | Date | Commit reviewed | Outcome / changes required |
+| Section | Checked by (name, title) | Date | Commit reviewed | Outcome / changes required |
 |---|---|---|---|---|
 | 1 Measure | | | | |
 | 2 Input | | | | |

@@ -1,7 +1,9 @@
 # Approvals log
 
 A record of **who approved what, and for which version**. Scientific content, the technical
-verification of the code, the end-to-end check against peer-reviewed data, and the text that explains the tool all need a named, qualified approver before release. Only add entries here when
+verification of the code, the end-to-end check against peer-reviewed data, and the text that explains the tool all need a named approver before release.
+No particular degree or role is required: record who approved and their title, as they give it, so readers
+can judge for themselves. Only add entries here when
 the person has actually approved. Never fill them in on anyone's behalf.
 
 Rules:
@@ -18,7 +20,7 @@ Rules:
 Covers formulas and algorithms, element-to-region assignments, templates and drawings, test vectors, and
 methodological claims.
 
-| Date | Approver (name) | Role / qualification | Affiliation | Scope | Version | Evidence | Notes |
+| Date | Approver (name) | Title | Affiliation (if any) | Scope | Version | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
@@ -27,16 +29,16 @@ methodological claims.
 Covers the implementation matching the approved formulas (`docs/technical-verification.md`). The reviewer
 must not be the code's author.
 
-| Date | Verifier (name) | Role / qualification | Scope (sections A–G) | Version | Evidence | Issues found / follow-up |
+| Date | Verifier (name) | Title | Scope (sections A–G) | Version | Evidence | Issues found / follow-up |
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
 ## Reference data verification
 
-The PhD's end-to-end check of the finished tool against results published in peer-reviewed sources
+The end-to-end check of the finished tool against results published in peer-reviewed sources
 (`docs/reference-data-verification.md`).
 
-| Date | Run by (name) | Role | Datasets (folder under samples/reference/) + DOI | Source permission recorded? | Version | Result | Evidence |
+| Date | Run by (name) | Title | Datasets (folder under samples/reference/) + DOI | Source permission recorded? | Version | Result | Evidence |
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
@@ -45,6 +47,6 @@ The PhD's end-to-end check of the finished tool against results published in pee
 Covers user-facing text in the tool (labels, help, warnings, captions), the README, documentation, the
 paper's description of the tool, and any announcement.
 
-| Date | Approver (name) | Role | Scope | Version | Evidence | Notes |
+| Date | Approver (name) | Title | Scope | Version | Evidence | Notes |
 |---|---|---|---|---|---|---|
 | | | | | | | |

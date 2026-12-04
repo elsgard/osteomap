@@ -1,9 +1,9 @@
-# Verification against peer-reviewed data (acceptance test by the PhD)
+# Verification against peer-reviewed data (acceptance test)
 
 **Status: NOT DONE.**
 
 This is the last check before release. The formulas have been approved (scientific validation) and the code has
-been checked against them (technical verification). Now the PhD runs the **finished tool end to end** on data
+been checked against them (technical verification). Now a scientific reviewer runs the **finished tool end to end** on data
 whose correct results are already known, and confirms that it gives those results. The known results must come from **peer-reviewed** publications, so the
 reference is independent of everyone involved in building the tool. This catches what the
 earlier reviews can miss: misunderstandings between the reviewers, column and vocabulary mapping in real
@@ -23,11 +23,11 @@ Prefer fish, ideally Percidae, to match the template, and at least one publicati
 this project.
 
 Not acceptable as reference data: unpublished data, grey literature, preprints, or results calculated by
-the project team (including the PhD's own unpublished work). Those can be extra checks but don't count
+the project team (including the reviewer's own unpublished work). Those can be extra checks but don't count
 for sign-off. A doctoral thesis counts only if its examination is accepted as peer review in the field; the
-PhD decides, and records the reasoning in `SOURCE.md`.
+reviewer decides, and records the reasoning in `SOURCE.md`.
 
-- [ ] Optional extra: a **blind check**. Someone else picks a peer-reviewed dataset and transcribes it; the PhD runs
+- [ ] Optional extra: a **blind check**. Someone else picks a peer-reviewed dataset and transcribes it; the reviewer runs
       the tool without seeing the published answers.
 
 For each dataset record: full citation with DOI, journal/publisher, the table or figure numbers used, who holds
@@ -76,6 +76,6 @@ Write the explanation for each difference in `comparison.md`. "Close enough" is 
 Record in `docs/approvals.md` (section "Reference data verification"): who ran it, which datasets, the tool
 version (commit) and the outcome.
 
-| Dataset (citation + DOI) | Run by (name, role) | Date | Commit | Result (match / explained differences / fail) |
+| Dataset (citation + DOI) | Run by (name, title) | Date | Commit | Result (match / explained differences / fail) |
 |---|---|---|---|---|
 | | | | | |

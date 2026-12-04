@@ -96,7 +96,7 @@ scientific approval before it ships.
 
 ## Sign-off
 
-| Section | Verified by (name, role) | Date | Commit reviewed | Outcome / issues found |
+| Section | Verified by (name, title) | Date | Commit reviewed | Outcome / issues found |
 |---|---|---|---|---|
 | A Core calculation | | | | |
 | B Number parsing | | | | |

@@ -5,7 +5,7 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 ## Verify first
 
 - **Scientific validation** of the method, the template and the drawing: `docs/scientific-validation.md`. This blocks release, followed by
-  technical verification of the code (`docs/technical-verification.md`) and the PhD's check against
+  technical verification of the code (`docs/technical-verification.md`) and the check against
   peer-reviewed data (`docs/reference-data-verification.md`).
   Several items below (normalisation, relative colour scale, lenient number parsing) may change as a result.
 

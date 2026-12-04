@@ -7,13 +7,13 @@ Read this file first, then `docs/`.
 > method until all of these steps are done and recorded in `docs/approvals.md`, in this order:
 >
 > 1. **Formulas written down from the code** (done: "as built" sections of `docs/scientific-validation.md`).
->    Optionally, a tech person confirms the description matches the code before the PhD reviews it.
-> 2. **Scientific validation** by the PhD: are these the right formulas, rules and anatomy?
+>    Optionally, a tech person confirms the description matches the code before the scientific reviewer looks at it.
+> 2. **Scientific validation** by a scientific reviewer: are these the right formulas, rules and anatomy?
 >    `docs/scientific-validation.md`. Corrections go into the spec first.
 > 3. **Code updated** to match the approved spec, with test vectors updated to match.
 > 4. **Technical verification** by an independent reviewer (not the code's author, not you): does the code
 >    compute the approved formulas correctly? `docs/technical-verification.md`.
-> 5. **Verification against peer-reviewed data** by the PhD: the finished tool, run end to end on assemblages
+> 5. **Verification against peer-reviewed data** by a scientific reviewer: the finished tool, run end to end on assemblages
 >    published in peer-reviewed sources, reproduces the published results. `docs/reference-data-verification.md`.
 > 6. **Text approval** of the README, docs, UI text and paper text, then release.
 >
@@ -27,7 +27,7 @@ Four kinds of content need a named human approver, recorded in `docs/approvals.m
    assignments, templates and drawings, test vectors, and methodological claims.
 2. **Technical verification**: that the implementation matches the approved formulas
    (`docs/technical-verification.md`). The reviewer must be independent of the code's author.
-3. **Reference data verification**: the PhD's end-to-end check against peer-reviewed data
+3. **Reference data verification**: the end-to-end check against peer-reviewed data
    (`docs/reference-data-verification.md`), including which datasets and their source/permission.
 4. **Text**: user-facing wording in the tool (labels, help, warnings, legends), README and docs, and any
    text describing the tool in the paper or announcements.
@@ -35,10 +35,12 @@ Four kinds of content need a named human approver, recorded in `docs/approvals.m
 What you must do:
 
 - **At the start of each session, ask Jonatan** whether anything has been approved or verified since the last entry in
-  `docs/approvals.md` (scientific, technical, reference data or text). For each approval, ask for: the approver's name, their role/qualification and affiliation,
+  `docs/approvals.md` (scientific, technical, reference data or text). For each approval, ask for: the approver's name and title (e.g. "PhD student in archaeology",
+  "Senior lecturer", "Research engineer"), affiliation if any,
   the date, exactly what was approved (scope), which version (commit) they reviewed, and where the approval is
-  documented (email, signed PDF, PR review). Then add a row. Never invent or infer an approver, and never
-  record Jonatan's or your own review as scientific approval unless Jonatan states he is the qualified approver.
+  documented (email, signed PDF, PR review). Then add a row. There is **no required degree or role**: whoever Jonatan
+  names is recorded, with the title as given. The log exists so readers can see who approved what and judge it
+  for themselves. Never invent or infer an approver or a title, and never record your own (Claude's) review as an approval.
 - **When you change approved content**, say so explicitly: name the approval it invalidates and add a
   "needs re-approval" note to the log. Approval covers the reviewed commit only.
 - **Before any release step** (tag, GitHub release, Zenodo DOI, Pages announcement, paper submission),
@@ -94,9 +96,9 @@ docs/architecture.md          state, data flow, code map, design decisions
 docs/data-io.md               every way data enters and leaves, formats, limits
 docs/running-for-non-technical-users.md   deployment options and a recommendation
 docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
-docs/scientific-validation.md             formulas and assumptions the PhD must verify before release (sign-off table)
+docs/scientific-validation.md             formulas and assumptions a scientific reviewer must verify before release (sign-off table)
 docs/technical-verification.md            checklist for an independent technical reviewer: code vs. approved formulas
-docs/reference-data-verification.md      PhD's end-to-end check against peer-reviewed published assemblages
+docs/reference-data-verification.md      end-to-end check against peer-reviewed published assemblages
 docs/approvals.md                         log of all approvals (scientific, technical, reference data, text), per commit
 ```
 
