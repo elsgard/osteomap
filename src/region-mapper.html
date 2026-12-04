@@ -49,6 +49,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
 <header>
   <h1>Skeletal region mapper</h1>
   <p>Draw body regions on any skeleton picture, map element names to them, load NISP from CSV, Excel or a SQLite database, and see each region's share.</p>
+  <button id="newProj" title="Clear the picture, regions and loaded data to start a new project">New project</button>
 </header>
 <main>
 <section class="stage">
@@ -336,6 +337,15 @@ $('#mSel').onclick=()=>setMode('sel');$('#mDraw').onclick=()=>setMode('draw');
 $('#fNew').onclick=()=>finish(false);$('#fAdd').onclick=()=>finish(true);
 $('#uPt').onclick=()=>{draft.pop();tb();render()};
 $('#undo').onclick=()=>{const h=hist.pop();if(h){st=JSON.parse(h);if(sel>=st.regions.length)sel=-1;save();update()}$('#undo').disabled=!hist.length};
+$('#newProj').onclick=()=>{
+  if(!confirm("Start a new project?\n\nThis clears the current picture, regions and loaded data. The picture and regions can be brought back with Undo; loaded data cannot."))return;
+  push();st={img:'',w:800,h:600,regions:[]};sel=-1;
+  data={cols:[],rows:[]};sqlDb=null;
+  $('#dInfo').textContent='no data';$('#cEl').innerHTML=$('#cN').innerHTML=$('#cF').innerHTML='';fillVals();
+  $('#sqlBox').hidden=$('#sheetBox').hidden=true;$('#paste').value='';
+  save();setMode('sel');update();
+  $('#hint').textContent='Blank project. Use Replace picture to add your own skeleton image, then switch to Draw to outline regions.';
+};
 document.addEventListener('keydown',e=>{if(mode!=='draw'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='Escape'){draft=[];tb();render()}else if(e.key==='Backspace'){e.preventDefault();draft.pop();tb();render()}else if(e.key==='Enter')finish(false)});
 
