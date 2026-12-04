@@ -1,7 +1,7 @@
 # Approvals log
 
-A record of **who approved what, and for which version**. Scientific content and the text that
-explains the tool both need a named, qualified approver before release. Only add entries here when
+A record of **who approved what, and for which version**. Scientific content, the technical
+verification of the code, and the text that explains the tool all need a named, qualified approver before release. Only add entries here when
 the person has actually approved. Never fill them in on anyone's behalf.
 
 Rules:
@@ -21,6 +21,15 @@ methodological claims.
 | Date | Approver (name) | Role / qualification | Affiliation | Scope | Version | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
+
+## Technical verification
+
+Covers the implementation matching the approved formulas (`docs/technical-verification.md`). The reviewer
+must not be the code's author.
+
+| Date | Verifier (name) | Role / qualification | Scope (sections A–G) | Version | Evidence | Issues found / follow-up |
+|---|---|---|---|---|---|---|
+| | | | | | | |
 
 ## Text
 

@@ -4,7 +4,8 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 
 ## Verify first
 
-- **Scientific validation** of the method, the template and the drawing: `docs/scientific-validation.md`. This blocks release.
+- **Scientific validation** of the method, the template and the drawing: `docs/scientific-validation.md`. This blocks release, followed by
+  technical verification of the code (`docs/technical-verification.md`).
   Several items below (normalisation, relative colour scale, lenient number parsing) may change as a result.
 
 - **SQLite and Excel import are untested end to end** (the prototyping sandbox couldn't reach cdnjs). Run
