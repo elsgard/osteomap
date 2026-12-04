@@ -38,7 +38,10 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
 .stage{position:sticky;top:12px}
 @media(max-width:900px){.stage{position:static}}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.plate{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.zoom{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.zoom button{border:0;border-radius:0;min-width:44px;justify-content:center}
+.zoom button+button{border-left:1px solid var(--line)}
+.plate{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto;max-height:76vh}
 #svg{display:block;width:100%;height:auto;max-height:76vh;user-select:none;-webkit-user-select:none}
 #svg.lock{touch-action:none}#svg.drawing{cursor:crosshair}
 .reg{cursor:pointer}
@@ -62,6 +65,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
     <button id="undo" disabled>Undo</button>
     <label class="btn">Replace picture<input id="imgIn" type="file" accept="image/*" hidden></label>
     <button id="png">Picture to save</button>
+    <span class="zoom"><button id="zOut" title="Zoom out" disabled>−</button><button id="zPct" title="Reset zoom to fit">100%</button><button id="zIn" title="Zoom in (Ctrl/Cmd + scroll also zooms; scroll or drag to pan)">+</button></span>
   </div>
   <div class="plate"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
   <p class="hint" id="hint">Select a region to edit its name and elements, or drag its corner handles. Switch to Draw to outline a new one.</p>
@@ -223,7 +227,7 @@ const DEF={img:SKEL,w:800,h:340,regions:[
  {name:'Fins',elements:['pterygiophore','fin ray','fin spine','dorsal spine','anal spine','lepidotrichia','spine'],polys:[band(290,566,x=>top(x)-dh(x-10)-6,x=>top(x)+21),band(462,556,x=>bot(x)-21,x=>bot(x)+ah(x-10)+6),[[668,168],[776,96],[740,197],[776,298],[668,230]],[[272,284],[336,296],[332,322],[268,300]]]}
 ]};
 
-let st, data={cols:[],rows:[]}, sel=-1, mode='sel', draft=[], hist=[], drag=null, stats=null, sqlDb=null;
+let st, data={cols:[],rows:[]}, sel=-1, mode='sel', draft=[], hist=[], drag=null, stats=null, sqlDb=null, zoom=1;
 try{const s=JSON.parse(localStorage.getItem('osteomap.fish1'));if(s&&s.regions)st=s;}catch(e){}
 if(!st)st=JSON.parse(JSON.stringify(DEF));
 const save=()=>{try{localStorage.setItem('osteomap.fish1',JSON.stringify(st))}catch(e){try{localStorage.setItem('osteomap.fish1',JSON.stringify({...st,img:SKEL}))}catch(_){}}};
@@ -284,11 +288,34 @@ function plate(exp){
 function render(){
   svg.setAttribute('viewBox',`0 0 ${st.w} ${st.h}`);
   let s=plate(false);const k=st.w/800;
-  if(mode==='sel'&&sel>=0&&st.regions[sel])st.regions[sel].polys.forEach((p,pi)=>p.forEach((q,vi)=>{s+=`<circle data-p="${pi}" data-v="${vi}" cx="${q[0]}" cy="${q[1]}" r="${7*k}" fill="#fff" stroke="#e8590c" stroke-width="${2.5*k}" style="cursor:grab"/>`}));
-  if(draft.length){s+=`<polyline points="${draft.map(q=>q.join(',')).join(' ')}${draft.length>2?' '+draft[0].join(','):''}" fill="#e8590c" fill-opacity=".15" stroke="#e8590c" stroke-width="${2.5*k}" stroke-dasharray="${5*k} ${3*k}"/>`;draft.forEach(q=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${5*k}" fill="#e8590c"/>`)}
+  const hr=3*k/zoom,hw=1.4*k/zoom;
+  if(mode==='sel'&&sel>=0&&st.regions[sel])st.regions[sel].polys.forEach((p,pi)=>p.forEach((q,vi)=>{s+=`<circle data-p="${pi}" data-v="${vi}" cx="${q[0]}" cy="${q[1]}" r="${hr}" fill="#fff" stroke="#e8590c" stroke-width="${hw}" style="cursor:grab"/>`}));
+  if(draft.length){s+=`<polyline points="${draft.map(q=>q.join(',')).join(' ')}${draft.length>2?' '+draft[0].join(','):''}" fill="#e8590c" fill-opacity=".15" stroke="#e8590c" stroke-width="${hw}" stroke-dasharray="${5*k/zoom} ${3*k/zoom}"/>`;draft.forEach(q=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${hr}" fill="#e8590c"/>`)}
   svg.innerHTML=s;
   $('#lg1').textContent=stats&&stats.max?pf(stats.max)+'%':'–';
 }
+
+/* ---------- zoom & pan (CSS size only; viewBox/user-space never changes, so toSvg() needs no changes) ----------
+   Keeps the point under the cursor (wheel) or the viewport centre (buttons) still on screen after zooming,
+   by adjusting the plate's scroll position to match. */
+let fitH=0;
+function setZoom(z,anchor){
+  const plateEl=svg.parentElement,rect=plateEl.getBoundingClientRect();
+  if(zoom===1)fitH=plateEl.clientHeight;
+  const ax=(anchor?anchor.x:rect.left+rect.width/2)-rect.left,ay=(anchor?anchor.y:rect.top+rect.height/2)-rect.top;
+  const oldW=plateEl.scrollWidth||1,oldH=plateEl.scrollHeight||1;
+  const fx=(plateEl.scrollLeft+ax)/oldW,fy=(plateEl.scrollTop+ay)/oldH;
+  zoom=Math.max(1,Math.min(8,z));if(Math.abs(zoom-1)<1e-6)zoom=1;
+  if(zoom===1){svg.style.width=svg.style.height=svg.style.maxHeight='';plateEl.style.height='';}
+  else{const w=plateEl.clientWidth;svg.style.width=(w*zoom)+'px';svg.style.height=(w*zoom*st.h/st.w)+'px';svg.style.maxHeight='none';plateEl.style.height=fitH+'px';}
+  render();
+  plateEl.scrollLeft=fx*(plateEl.scrollWidth||1)-ax;plateEl.scrollTop=fy*(plateEl.scrollHeight||1)-ay;
+  $('#zPct').textContent=Math.round(zoom*100)+'%';$('#zOut').disabled=zoom<=1;
+}
+$('#zIn').onclick=()=>setZoom(zoom*1.4);
+$('#zOut').onclick=()=>setZoom(zoom/1.4);
+$('#zPct').onclick=()=>setZoom(1);
+svg.parentElement.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15),{x:e.clientX,y:e.clientY});},{passive:false});
 
 /* ---------- region list & editor ---------- */
 function chips(){
@@ -343,7 +370,7 @@ $('#newProj').onclick=()=>{
   data={cols:[],rows:[]};sqlDb=null;
   $('#dInfo').textContent='no data';$('#cEl').innerHTML=$('#cN').innerHTML=$('#cF').innerHTML='';fillVals();
   $('#sqlBox').hidden=$('#sheetBox').hidden=true;$('#paste').value='';
-  save();setMode('sel');update();
+  save();setMode('sel');setZoom(1);update();
   $('#hint').textContent='Blank project. Use Replace picture to add your own skeleton image, then switch to Draw to outline regions.';
 };
 document.addEventListener('keydown',e=>{if(mode!=='draw'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -365,7 +392,7 @@ const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 $('#imgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=await readURL(f);const im=new Image();
   im.onload=()=>{push();const W=im.naturalWidth||800,H=im.naturalHeight||490,sx=W/st.w,sy=H/st.h;
     st.img=url;st.regions.forEach(r=>{r.polys=r.polys.map(p=>p.map(q=>[Math.round(q[0]*sx),Math.round(q[1]*sy)]));if(r.lab)r.lab=[Math.round(r.lab[0]*sx),Math.round(r.lab[1]*sy)]});
-    st.w=W;st.h=H;save();update();$('#hint').textContent='Outlines were stretched onto the new picture. Drag their corners to fit, delete and redraw them, or Undo.'};
+    st.w=W;st.h=H;save();setZoom(1);update();$('#hint').textContent='Outlines were stretched onto the new picture. Drag their corners to fit, delete and redraw them, or Undo.'};
   im.src=url;e.target.value=''};
 
 /* ---------- data ---------- */
@@ -458,7 +485,7 @@ $('#cpCsv').onclick=()=>{if(!stats)return show('<p>Load data first.</p>');const 
   const lines=['region,nisp,percent,elements_matched',...st.regions.map((r,i)=>[q(r.name),fmt(stats.res[i].n),stats.res[i].p.toFixed(2),q(stats.res[i].els.join('; '))].join(',')),...stats.un.map(u=>['(not mapped)',fmt(u[1]),'',q(u[0])].join(','))];
   if(EMBED)copy(lines.join('\n'),'Results CSV');else dl(base()+'.csv',new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}))};
 $('#cpTpl').onclick=()=>{const j=JSON.stringify(st);if(EMBED)copy(j,'Template');else dl('region-template-'+ymd()+'.json',new Blob([j],{type:'application/json'}))};
-$('#tplIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';try{const t=JSON.parse(await f.text());if(!Array.isArray(t.regions))throw 0;push();st=t;sel=-1;save();update()}catch(_){show('<p>That file is not a region template.</p>')}};
+$('#tplIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';try{const t=JSON.parse(await f.text());if(!Array.isArray(t.regions))throw 0;push();st=t;sel=-1;save();setZoom(1);update()}catch(_){show('<p>That file is not a region template.</p>')}};
 function figure(){const k=st.w/800,lh=46*k;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${st.w} ${st.h+lh}" width="${st.w}" height="${st.h+lh}"><rect width="100%" height="100%" fill="#fff"/>${plate(true)}`;
   if(stats){s+=`<defs><linearGradient id="g"><stop offset="0" stop-color="${ramp(0)}"/><stop offset="1" stop-color="${ramp(1)}"/></linearGradient></defs><g font-family="Arial,sans-serif" font-size="${13*k}" fill="#333"><text x="${20*k}" y="${st.h+26*k}">0%</text><rect x="${52*k}" y="${st.h+15*k}" width="${200*k}" height="${12*k}" fill="url(#g)"/><text x="${260*k}" y="${st.h+26*k}">${esc(pf(stats.max))}% of ${document.querySelector('input[name=den]:checked').value==='a'?'all':'mapped'} NISP (n = ${esc(fmt(document.querySelector('input[name=den]:checked').value==='a'?stats.all:stats.mapped))})</text></g>`}
