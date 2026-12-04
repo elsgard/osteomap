@@ -2,7 +2,7 @@
 
 > ⚠️ **Not yet scientifically validated.** The quantification method, region definitions and the perch drawing
 > are awaiting review by a zooarchaeologist, the code awaits independent technical verification,
-> and the results have not yet been checked against published data.
+> and the results have not yet been checked against peer-reviewed data.
 > See `docs/scientific-validation.md` and `docs/technical-verification.md`. Don't use the results in publications yet.
 
 Shade a skeleton picture by the share of NISP in each body region.

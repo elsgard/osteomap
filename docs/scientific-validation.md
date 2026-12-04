@@ -158,7 +158,7 @@ Expected: mapped = 72, all = 82.
 
 - [ ] The PhD agrees these are the *right* answers, not just what the code does. If the treatment of the
       blank-element row or the blank NISP should change (section 2), update this table and the test together.
-- [ ] The end-to-end check against published or trusted assemblages is a separate step, done after technical
+- [ ] The end-to-end check against peer-reviewed published assemblages is a separate step, done after technical
       verification: see `docs/reference-data-verification.md`.
 
 ## 7. Literature to anchor the method (starting points, verify each reference)

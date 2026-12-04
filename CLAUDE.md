@@ -13,8 +13,8 @@ Read this file first, then `docs/`.
 > 3. **Code updated** to match the approved spec, with test vectors updated to match.
 > 4. **Technical verification** by an independent reviewer (not the code's author, not you): does the code
 >    compute the approved formulas correctly? `docs/technical-verification.md`.
-> 5. **Verification against proven data** by the PhD: the finished tool, run end to end on published or
->    previously trusted assemblages, reproduces the known results. `docs/reference-data-verification.md`.
+> 5. **Verification against peer-reviewed data** by the PhD: the finished tool, run end to end on assemblages
+>    published in peer-reviewed sources, reproduces the published results. `docs/reference-data-verification.md`.
 > 6. **Text approval** of the README, docs, UI text and paper text, then release.
 >
 > A failure at step 5 sends the change back to step 2 or 4, and invalidates the approvals for the changed part.
@@ -27,7 +27,7 @@ Four kinds of content need a named human approver, recorded in `docs/approvals.m
    assignments, templates and drawings, test vectors, and methodological claims.
 2. **Technical verification**: that the implementation matches the approved formulas
    (`docs/technical-verification.md`). The reviewer must be independent of the code's author.
-3. **Reference data verification**: the PhD's end-to-end check against proven data
+3. **Reference data verification**: the PhD's end-to-end check against peer-reviewed data
    (`docs/reference-data-verification.md`), including which datasets and their source/permission.
 4. **Text**: user-facing wording in the tool (labels, help, warnings, legends), README and docs, and any
    text describing the tool in the paper or announcements.
@@ -96,7 +96,7 @@ docs/running-for-non-technical-users.md   deployment options and a recommendatio
 docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
 docs/scientific-validation.md             formulas and assumptions the PhD must verify before release (sign-off table)
 docs/technical-verification.md            checklist for an independent technical reviewer: code vs. approved formulas
-docs/reference-data-verification.md      PhD's end-to-end check against published/trusted assemblages
+docs/reference-data-verification.md      PhD's end-to-end check against peer-reviewed published assemblages
 docs/approvals.md                         log of all approvals (scientific, technical, reference data, text), per commit
 ```
 

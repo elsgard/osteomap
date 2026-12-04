@@ -1,34 +1,44 @@
-# Verification against proven data (acceptance test by the PhD)
+# Verification against peer-reviewed data (acceptance test by the PhD)
 
 **Status: NOT DONE.**
 
 This is the last check before release. The formulas have been approved (scientific validation) and the code has
 been checked against them (technical verification). Now the PhD runs the **finished tool end to end** on data
-whose correct results are already known, and confirms that it gives those results. This catches what the
+whose correct results are already known, and confirms that it gives those results. The known results must come from **peer-reviewed** publications, so the
+reference is independent of everyone involved in building the tool. This catches what the
 earlier reviews can miss: misunderstandings between the reviewers, column and vocabulary mapping in real
 exports, region definitions that differ from published practice, and figures that look right but mislead.
 
 ## 1. Choose reference datasets
 
-Use at least two, and ideally of different kinds:
+Use at least two datasets, each from a **different peer-reviewed publication** (journal article, peer-reviewed
+monograph or conference proceedings). Each must contain:
 
-- [ ] **A published assemblage** with element-level counts (NISP per element, and side or MNE if MNI is
-      tested) *and* published body-part results (percentages per region, %MAU, MNI, or cranial:postcranial
-      ratios). Fish, preferably Percidae, to match the template.
-- [ ] **The PhD's own previously analysed data**, where the body-part figures were calculated by hand or in a
-      spreadsheet and are already trusted (e.g. from a thesis chapter).
-- [ ] Optional: a **blind check**. Someone else prepares a dataset and its expected results; the PhD runs the tool without
-      seeing the answers.
+- element-level counts (NISP per element, and side or MNE if MNI is tested), in the publication itself or its
+  supplementary data or a linked data repository, **and**
+- the publication's own body-part results (percentages per region, %MAU, MNI, or cranial:postcranial ratios),
+  which become the expected values.
 
-For each dataset record: full citation or origin, who holds the rights, and permission to include the data
-in the public repository. If permission is missing, keep the data out of the repository and keep only the
-comparison results.
+Prefer fish, ideally Percidae, to match the template, and at least one publication by authors not connected to
+this project.
+
+Not acceptable as reference data: unpublished data, grey literature, preprints, or results calculated by
+the project team (including the PhD's own unpublished work). Those can be extra checks but don't count
+for sign-off. A doctoral thesis counts only if its examination is accepted as peer review in the field; the
+PhD decides, and records the reasoning in `SOURCE.md`.
+
+- [ ] Optional extra: a **blind check**. Someone else picks a peer-reviewed dataset and transcribes it; the PhD runs
+      the tool without seeing the published answers.
+
+For each dataset record: full citation with DOI, journal/publisher, the table or figure numbers used, who holds
+the rights, and permission to include the data in the public repository. If permission is missing, keep the
+data out of the repository and keep only the comparison results.
 
 ## 2. Store it reproducibly
 
 ```
 samples/reference/<short-name>/
-  SOURCE.md        citation, page/table numbers, licence/permission, notes on how the data were transcribed
+  SOURCE.md        citation + DOI, peer-review venue, page/table numbers, licence/permission, transcription notes
   data.csv         the input as the tool reads it (transcribed exactly; corrections noted in SOURCE.md)
   template.json    the template used, with region definitions matching the publication's body-part groups
   expected.csv     region, expected value, unit (%NISP, NISP, MNI ...), source table/figure
@@ -66,6 +76,6 @@ Write the explanation for each difference in `comparison.md`. "Close enough" is 
 Record in `docs/approvals.md` (section "Reference data verification"): who ran it, which datasets, the tool
 version (commit) and the outcome.
 
-| Dataset | Run by (name, role) | Date | Commit | Result (match / explained differences / fail) |
+| Dataset (citation + DOI) | Run by (name, role) | Date | Commit | Result (match / explained differences / fail) |
 |---|---|---|---|---|
 | | | | | |
