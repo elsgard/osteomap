@@ -50,7 +50,7 @@ with sync_playwright() as p:
     try:
         pg.wait_for_function("document.querySelector('#sqlMsg').textContent.includes('rows loaded')", timeout=20000)
         check("SQLite opens and picks fauna_flat view", pg.input_value("#tbl") == "fauna_flat", pg.input_value("#tbl"))
-        check("SQLite rows counted (no NISP column)", pg.input_value("#cN") == "\u0000rows")
+        check("SQLite rows counted (no NISP column)", pg.input_value("#cN") == "\uE000rows")
         check("SQLite totals match CSV", "939 NISP" in pg.inner_text("#sum"), pg.inner_text("#sum"))
     except Exception:
         msg = pg.inner_text("#sqlMsg")

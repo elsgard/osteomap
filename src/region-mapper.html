@@ -245,9 +245,9 @@ function compute(){
   const ec=$('#cEl').value,nc=$('#cN').value,fc=$('#cF').value,fv=$('#vF').value;
   const tot=new Map();let all=0;
   for(const r of data.rows){
-    if(fc&&fv!=='\u0000all'&&String(r[fc]??'')!==fv)continue;
+    if(fc&&fv!=='\uE000all'&&String(r[fc]??'')!==fv)continue;
     const el=norm(r[ec]);if(!el)continue;
-    const n=nc==='\u0000rows'?1:(parseFloat(String(r[nc]??'').replace(',','.'))||0);
+    const n=nc==='\uE000rows'?1:(parseFloat(String(r[nc]??'').replace(',','.'))||0);
     tot.set(el,(tot.get(el)||0)+n);all+=n;
   }
   const res=st.regions.map(r=>({n:0,els:[],re:r.elements.filter(x=>norm(x)).map(toRe)}));
@@ -371,16 +371,16 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/,1)[0];
   return{cols,rows:rows.filter(r=>r.some(x=>String(x).trim()!=='')).map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]??''])))}}
 function setData(d,label){data=d;$('#dInfo').textContent=`${d.rows.length} rows · ${label}`;
   const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`,cs=d.cols;
-  $('#cEl').innerHTML=cs.map(c=>opt(c,c)).join('');$('#cN').innerHTML=opt('\u0000rows','(count rows, 1 per row)')+cs.map(c=>opt(c,c)).join('');
+  $('#cEl').innerHTML=cs.map(c=>opt(c,c)).join('');$('#cN').innerHTML=opt('\uE000rows','(count rows, 1 per row)')+cs.map(c=>opt(c,c)).join('');
   $('#cF').innerHTML=opt('','(no filter)')+cs.map(c=>opt(c,c)).join('');
   const pick=(re)=>cs.find(c=>re.test(c));
   $('#cEl').value=pick(/element|bone|skel|anat|elem/i)||cs[0]||'';
-  $('#cN').value=pick(/nisp|count|antal|^n$|quant|frag/i)||'\u0000rows';
+  $('#cN').value=pick(/nisp|count|antal|^n$|quant|frag/i)||'\uE000rows';
   const tx=pick(/taxon|species|art|taxa/i);$('#cF').value=tx||'';fillVals();
   if(tx){const vals=[...new Set(d.rows.map(r=>String(r[tx]??'')))];const top=vals.map(v=>[v,d.rows.filter(r=>r[tx]===v).length]).sort((a,b)=>b[1]-a[1])[0];if(top)$('#vF').value=top[0]}
   update()}
 function fillVals(){const c=$('#cF').value;const vals=c?[...new Set(data.rows.map(r=>String(r[c]??'')))].sort():[];
-  $('#vF').innerHTML=`<option value="\u0000all">(all)</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v||'(empty)')}</option>`).join('');$('#vF').disabled=!c}
+  $('#vF').innerHTML=`<option value="\uE000all">(all)</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v||'(empty)')}</option>`).join('');$('#vF').disabled=!c}
 $('#cF').onchange=()=>{fillVals();update()};['#cEl','#cN','#vF'].forEach(s=>$(s).onchange=()=>update());
 document.querySelectorAll('input[name=den]').forEach(r=>r.onchange=()=>update());
 $('#csvIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#sqlBox').hidden=$('#sheetBox').hidden=true;setData(parseCSV(await f.text()),f.name);e.target.value=''};
@@ -440,7 +440,7 @@ const EMBED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function dl(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 const ymd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const slug=v=>norm(v).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-const base=()=>{const fv=$('#vF').value;return['region-map',$('#cF').value&&fv!=='\u0000all'?slug(fv):'',ymd()].filter(Boolean).join('-')};
+const base=()=>{const fv=$('#vF').value;return['region-map',$('#cF').value&&fv!=='\uE000all'?slug(fv):'',ymd()].filter(Boolean).join('-')};
 const dlg=$('#dlg');$('#dlgX').onclick=()=>dlg.close();
 function show(html){$('#dlgBody').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 async function copy(text,what){try{await navigator.clipboard.writeText(text);show(`<p>${esc(what)} copied to the clipboard.</p>`)}catch(e){show(`<p>Copy this ${esc(what.toLowerCase())}:</p><textarea readonly>${esc(text)}</textarea>`)}}
