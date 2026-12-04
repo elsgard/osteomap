@@ -1,5 +1,8 @@
 # Skeletal Region Mapper
 
+> ⚠️ **Not yet scientifically validated.** The quantification method, region definitions and the perch drawing
+> are awaiting review by a zooarchaeologist. See `docs/scientific-validation.md`. Don't use the results in publications yet.
+
 Shade a skeleton picture by the share of NISP in each body region.
 
 **Use it online:** once GitHub Pages is switched on (see below), the app is at `https://<user>.github.io/<repo>/`.

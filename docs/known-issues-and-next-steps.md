@@ -4,6 +4,9 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 
 ## Verify first
 
+- **Scientific validation** of the method, the template and the drawing: `docs/scientific-validation.md`. This blocks release.
+  Several items below (normalisation, relative colour scale, lenient number parsing) may change as a result.
+
 - **SQLite and Excel import are untested end to end** (the prototyping sandbox couldn't reach cdnjs). Run
   `tests/smoke_test.py` with internet. The sample `fish_specimens.sqlite` should auto-select the view
   `fauna_flat`, pick "(count rows)" and give 939 NISP for perch.

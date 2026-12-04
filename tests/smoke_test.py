@@ -86,6 +86,20 @@ with sync_playwright() as p:
         except Exception as e:
             check(f"download {ext}", False, str(e)[:80])
 
+    # hand-checkable example, see docs/scientific-validation.md section 6
+    pg.set_input_files("#csvIn", str(S / "validation_example.csv")); pg.wait_for_timeout(200)
+    check("validation: filter preset to perch", pg.input_value("#vF") == "perch", pg.input_value("#vF"))
+    with pg.expect_download() as d:
+        pg.click("#cpCsv")
+    import csv as _csv
+    got = {r["region"]: (float(r["nisp"]), float(r["percent"] or 0)) for r in _csv.DictReader(open(d.value.path(), encoding="utf-8-sig"))}
+    want = {"Jaws & suspensorium": (17, 23.61), "Opercular series": (5, 6.94),
+            "Abdominal vertebrae & ribs": (20, 27.78), "Caudal vertebrae": (30, 41.67), "Pectoral girdle": (0, 0)}
+    for k, (n, p) in want.items():
+        g = got.get(k, (None, None))
+        check(f"validation: {k}", g[0] == n and abs(g[1] - p) < 0.01, str(g))
+    check("validation: scale unmapped", got.get("(not mapped)", (None,))[0] == 10, str(got.get("(not mapped)")))
+
     # embedded (as on claude.ai): same file inside an iframe falls back to clipboard/dialog
     frame_page = b.new_page()
     wrap = pathlib.Path(tempfile.mkdtemp()) / "embed.html"

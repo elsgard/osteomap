@@ -3,6 +3,11 @@
 You are picking up a small zooarchaeology tool that was prototyped in a Claude chat session.
 Read this file first, then `docs/`.
 
+> **Gate before anything is published:** the method has not been scientifically validated.
+> `docs/scientific-validation.md` lists every formula, rule and anatomical assumption the PhD must verify
+> and sign off. Don't announce, tag a release, mint a DOI or describe the tool as a method until that
+> sign-off table is filled in. If the PhD changes the method, change the code and the test vectors to match.
+
 ## What it is
 
 A single self-contained web page (`src/region-mapper.html`, about 430 lines, vanilla JS, no build step).
@@ -44,11 +49,13 @@ samples/                      test data (all invented)
   fish_specimens.sqlite       normalised: taxon, context, specimen tables + view fauna_flat (1 row per specimen)
   fish_nisp.xlsx              same data as an Excel workbook (sheet "Fauna" + a "Notes" sheet)
   fish_perch_template.json    the built-in perch template as the app exports it
+  validation_example.csv      hand-checkable example; expected results in docs/scientific-validation.md §6
 tests/smoke_test.py           Playwright smoke test of the main paths
 docs/architecture.md          state, data flow, code map, design decisions
 docs/data-io.md               every way data enters and leaves, formats, limits
 docs/running-for-non-technical-users.md   deployment options and a recommendation
 docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
+docs/scientific-validation.md             formulas and assumptions the PhD must verify before release (sign-off table)
 ```
 
 ## Run and test
