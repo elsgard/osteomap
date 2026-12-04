@@ -1,0 +1,86 @@
+taxon,context,element,nisp
+perch,Phase 1,parasphenoid,4
+perch,Phase 2,parasphenoid,2
+perch,Phase 1,vomer,3
+perch,Phase 2,vomer,2
+perch,Phase 1,basioccipital,6
+perch,Phase 2,basioccipital,4
+perch,Phase 1,frontal,2
+perch,Phase 2,frontal,1
+perch,Phase 1,otolith,5
+perch,Phase 2,otolith,3
+perch,Phase 1,premaxilla,18
+perch,Phase 2,premaxilla,11
+perch,Phase 1,maxilla,12
+perch,Phase 2,maxilla,7
+perch,Phase 1,dentary,21
+perch,Phase 2,dentary,13
+perch,Phase 1,articular,14
+perch,Phase 2,articular,8
+perch,Phase 1,quadrate,9
+perch,Phase 2,quadrate,5
+perch,Phase 1,palatine,3
+perch,Phase 2,palatine,2
+perch,Phase 1,hyomandibular,5
+perch,Phase 2,hyomandibular,3
+perch,Phase 1,opercle,11
+perch,Phase 2,opercle,7
+perch,Phase 1,preopercle,13
+perch,Phase 2,preopercle,8
+perch,Phase 1,subopercle,2
+perch,Phase 2,subopercle,1
+perch,Phase 1,interopercle,3
+perch,Phase 2,interopercle,2
+perch,Phase 1,ceratohyal,7
+perch,Phase 2,ceratohyal,4
+perch,Phase 1,epihyal,3
+perch,Phase 2,epihyal,2
+perch,Phase 1,urohyal,4
+perch,Phase 2,urohyal,2
+perch,Phase 1,branchiostegal,6
+perch,Phase 2,branchiostegal,4
+perch,Phase 1,pharyngeal plate,2
+perch,Phase 2,pharyngeal plate,1
+perch,Phase 1,cleithrum,16
+perch,Phase 2,cleithrum,10
+perch,Phase 1,supracleithrum,5
+perch,Phase 2,supracleithrum,3
+perch,Phase 1,posttemporal,7
+perch,Phase 2,posttemporal,4
+perch,Phase 1,basipterygium,2
+perch,Phase 2,basipterygium,1
+perch,Phase 1,first vertebra,8
+perch,Phase 2,first vertebra,5
+perch,Phase 1,abdominal vertebra,112
+perch,Phase 2,abdominal vertebra,67
+perch,Phase 1,caudal vertebra,145
+perch,Phase 2,caudal vertebra,87
+perch,Phase 1,ultimate vertebra,6
+perch,Phase 2,ultimate vertebra,4
+perch,Phase 1,hypural,3
+perch,Phase 2,hypural,2
+perch,Phase 1,pterygiophore,24
+perch,Phase 2,pterygiophore,14
+perch,Phase 1,fin spine,19
+perch,Phase 2,fin spine,11
+perch,Phase 1,fin ray,10
+perch,Phase 2,fin ray,6
+perch,Phase 1,rib,15
+perch,Phase 2,rib,9
+perch,Phase 1,scale,40
+perch,Phase 2,scale,24
+perch,Phase 1,vertebra indet.,22
+perch,Phase 2,vertebra indet.,13
+pikeperch,Phase 1,vomer,2
+pikeperch,Phase 1,dentary,6
+pikeperch,Phase 1,premaxilla,4
+pikeperch,Phase 1,maxilla,3
+pikeperch,Phase 1,articular,3
+pikeperch,Phase 1,preopercle,4
+pikeperch,Phase 1,opercle,3
+pikeperch,Phase 1,cleithrum,5
+pikeperch,Phase 1,ceratohyal,2
+pikeperch,Phase 1,abdominal vertebra,38
+pikeperch,Phase 1,caudal vertebra,51
+pikeperch,Phase 1,fin spine,6
+pikeperch,Phase 1,scale,9

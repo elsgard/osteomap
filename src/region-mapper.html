@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skeletal Region Mapper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet osteology-lab instrument, precise and calm
+   IDEA: a recording sheet with a skeleton plate, shaded by hand in ink
+   PICTURE: the skeleton plate itself, regions shaded by share of NISP
+   COLOUR and TYPE: white sheet, graphite ink, bone #e9e2d3, one violet ink ramp for data, orange for selection; Archivo + IBM Plex Sans
+   LAYOUT: plate large on the left, three numbered panels on the right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181b,#ecebe7);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#dcdde0,#33353b);--soft:light-dark(#f4f4f5,#1c1d21);--sel:#e8590c;--acc:light-dark(#4b1d6e,#c9a6ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button,.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--soft);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:disabled{opacity:.4;cursor:default}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+select,input[type=text],textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+header p{margin:0;color:var(--mute);max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:8px max(4vw,16px) 48px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px}
+@media(max-width:900px){.stage{position:static}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.plate{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#svg{display:block;width:100%;height:auto;max-height:76vh;user-select:none;-webkit-user-select:none}
+#svg.lock{touch-action:none}#svg.drawing{cursor:crosshair}
+.reg{cursor:pointer}
+.hint{font-size:14px;color:var(--mute);margin:8px 2px 0}
+.legend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{flex:0 1 220px;height:12px;border-radius:3px;background:linear-gradient(90deg,#efe7f6,#4b1d6e)}
+</style>
+<header>
+  <h1>Skeletal region mapper</h1>
+  <p>Draw body regions on any skeleton picture, map element names to them, load NISP from a CSV export or SQLite database, and see each region's share.</p>
+</header>
+<main>
+<section class="stage">
+  <div class="tools">
+    <button id="mSel" class="on" title="Select regions and drag their corners">Select</button>
+    <button id="mDraw" title="Tap points to outline a region">Draw</button>
+    <button id="fNew" disabled>Finish as new region</button>
+    <button id="fAdd" disabled>Add as part of selected</button>
+    <button id="uPt" disabled>Undo point</button>
+    <button id="undo" disabled>Undo</button>
+    <label class="btn">Replace picture<input id="imgIn" type="file" accept="image/*" hidden></label>
+    <button id="png">Picture to save</button>
+  </div>
+  <div class="plate"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <p class="hint" id="hint">Select a region to edit its name and elements, or drag its corner handles. Switch to Draw to outline a new one.</p>
+  <div class="legend"><span id="lg0">0%</span><i></i><span id="lg1">–</span></div>
+</section>
+
+<style>
+.panel{border-top:2px solid var(--ink);padding:14px 0 22px}
+.panel h2{font-size:22px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.panel h2 b{font-size:15px;color:var(--mute);font-weight:500;font-family:"IBM Plex Sans",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{min-height:38px;padding:0 10px;font-size:15px}
+.chips button.cur{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
+.sw{width:12px;height:12px;border-radius:3px;border:1px solid #0003;flex:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;font-size:14px;color:var(--mute)}label.f>*{margin-top:4px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+details{margin-top:10px}summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<section>
+  <div class="panel">
+    <h2>1 Regions <b id="rCount"></b></h2>
+    <div class="chips" id="chips"></div>
+    <div id="ed"></div>
+  </div>
+
+  <div class="panel">
+    <h2>2 Data <b id="dInfo">no data</b></h2>
+    <div class="row" style="margin-top:0">
+      <label class="btn">CSV / TSV file<input id="csvIn" type="file" accept=".csv,.tsv,.txt,text/csv" hidden></label>
+      <label class="btn">SQLite file<input id="dbIn" type="file" accept=".sqlite,.sqlite3,.db,.gpkg" hidden></label>
+      <button id="sample">Sample data</button>
+    </div>
+    <details><summary>Paste rows from a spreadsheet or query result</summary>
+      <textarea id="paste" placeholder="element;nisp&#10;dentary;21&#10;cleithrum;16"></textarea>
+      <div class="row"><button id="usePaste">Use pasted rows</button></div>
+    </details>
+    <div id="sqlBox" hidden>
+      <label class="f" style="margin-top:12px">Table<select id="tbl"></select></label>
+      <label class="f" style="margin-top:10px">SQL query<textarea id="sql" style="min-height:80px"></textarea></label>
+      <div class="row"><button id="runSql">Run query</button><span class="muted" id="sqlMsg"></span></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <label class="f">Element column<select id="cEl"></select></label>
+      <label class="f">NISP column<select id="cN"></select></label>
+      <label class="f">Filter by column<select id="cF"></select></label>
+      <label class="f">Filter value<select id="vF"></select></label>
+    </div>
+    <div class="row muted">Share of
+      <label><input type="radio" name="den" value="m" checked> mapped NISP</label>
+      <label><input type="radio" name="den" value="a"> all NISP</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 Results <b id="sum"></b></h2>
+    <div id="res" class="muted">Load data to see each region's share.</div>
+    <div class="row"><button id="cpCsv">Copy results CSV</button><button id="cpTpl">Copy template</button>
+      <label class="btn">Load template<input id="tplIn" type="file" accept=".json,application/json" hidden></label></div>
+    <p class="sample">A template holds the picture, the outlines and the element lists, so it can be reused for every assemblage of that species.</p>
+  </div>
+</section>
+</main>
+
+<style>
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 6px}
+.rt td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:middle}
+.bar{height:10px;border-radius:2px;background:var(--acc)}
+.um{margin-top:14px}.um li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+.um ul{list-style:none;padding:0;margin:6px 0 0}.um button{min-height:34px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(92vw,900px);padding:18px}
+dialog img{max-width:100%;display:block;border:1px solid var(--line)}
+dialog textarea{min-height:180px;font-size:13px}
+</style>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row"><button id="dlgX">Close</button></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').trim().toLowerCase().replace(/\s+/g,' ');
+const svg=$('#svg');
+
+/* ---------- default picture: a generic perch-like (Percidae) skeleton ---------- */
+const r1=Math.round,PI=Math.PI;
+const top=x=>x<140?112+83*Math.pow(Math.max(0,140-x)/102,1.6):x<290?75+(290-x)*.25:75+(x-290)*.2407;
+const bot=x=>x<150?210+(x-38)*.8:x<300?300:300-(x-300)*.1923;
+const cyv=x=>185+(x-268)*.025;
+const dh=x=>x<450?Math.max(8,18+48*Math.sin(PI*(x-288)/160)):Math.max(8,8+48*Math.sin(PI*(x-450)/118));
+const ah=x=>Math.max(6,6+40*Math.sin(PI*(x-460)/95));
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const B='fill="#e9e2d3" stroke="#6b6457" stroke-width="1.8" stroke-linejoin="round"';
+const L=(x1,y1,x2,y2,w=1.6,c='#6b6457')=>`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const pts=a=>a.map(q=>q.map(r1).join(',')).join(' ');
+let sk=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340"><rect width="800" height="340" fill="#fff"/>`;
+{const ol=[];for(let x=38;x<=650;x+=6)ol.push([x,top(x)]);for(let x=650;x>=38;x-=6)ol.push([x,bot(x)]);
+ sk+=`<polygon points="${pts(ol)}" fill="#f6f2ea" stroke="#d3cab8" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ sk+=`<path d="M650 162L772 98L736 197L772 296L650 232Z" fill="#f6f2ea" stroke="#d3cab8" stroke-width="1.5" stroke-dasharray="5 4"/>`}
+/* dorsal fins: spiny then soft, with pterygiophores */
+{const tips=[],base=[];for(let x=296;x<=440;x+=12){const b=top(x),h=dh(x);base.push([x,b]);tips.push([x+10,b-h])}
+ sk+=`<polygon points="${pts(base.concat(tips.reverse()))}" fill="#efe9dc"/>`;
+ for(let x=296;x<=440;x+=12){const b=top(x);sk+=L(x,b+1,x+3,b+20,1.4)+L(x,b,x+10,b-dh(x),2.4)}
+ const t2=[],b2=[];for(let x=458;x<=562;x+=8){b2.push([x,top(x)]);t2.push([x+12,top(x)-dh(x)])}
+ sk+=`<polygon points="${pts(b2.concat(t2.reverse()))}" fill="#efe9dc"/>`;
+ for(let x=458;x<=562;x+=8){const b=top(x);sk+=L(x,b+1,x+3,b+18,1.2)+L(x,b,x+12,b-dh(x),1.3)}}
+/* anal fin */
+{const t=[],b=[];for(let x=466;x<=546;x+=8){b.push([x,bot(x)]);t.push([x+10,bot(x)+ah(x)])}
+ sk+=`<polygon points="${pts(b.concat(t.reverse()))}" fill="#efe9dc"/>`;
+ for(let x=466;x<=546;x+=8){const y=bot(x);sk+=L(x,y-1,x+3,y-19,1.2)+L(x,y,x+10,y+ah(x),x<480?2.4:1.3)}}
+/* caudal fin and hypural plate */
+for(let t=0;t<=14;t++){const e=t<7?lerp([772,100],[736,192],t/7):lerp([736,202],[772,294],(t-7)/7);sk+=L(666,172+t*4,e[0],e[1],1.3)}
+sk+=`<polygon points="640,180 666,166 670,230 640,212" ${B}/>`;
+/* vertebral column: 21 abdominal + 20 caudal */
+{let sp='',ce='';for(let i=0;i<41;i++){const x=268+i*9.2,y=cyv(x);
+  sp+=L(x,y-6,x+7,top(x)+24,1.8);
+  if(i<21&&i>=3)sp+=`<path d="M${r1(x)} ${r1(y+6)}Q${r1(x-8)} ${r1(y+(bot(x)-y)*.5)} ${r1(x+4)} ${r1(bot(x)-14)}" fill="none" stroke="#a89f8c" stroke-width="1.8" stroke-linecap="round"/>`;
+  if(i>=21)sp+=L(x,y+6,x+7,bot(x)-22,1.8);
+  ce+=`<rect x="${(x-3.8).toFixed(1)}" y="${(y-6).toFixed(1)}" width="7.6" height="12" rx="2" ${B}/>`}
+ sk+=sp+ce}
+/* pectoral fin, pelvic girdle and fin */
+for(let t=0;t<10;t++)sk+=L(262,212,322-t*1.5,204+t*5,1.1,'#8f877a');
+for(let t=0;t<6;t++)sk+=L(274,290,318+t*2,300+t*4,t?1.2:2.4);
+sk+=`<polygon points="238,280 278,274 272,292" ${B}/>`;
+/* head */
+sk+=`<path d="M72 172Q86 138 140 116Q190 102 218 112L224 150Q200 170 160 178Q110 186 72 172Z" ${B}/><circle cx="122" cy="150" r="18" fill="#fff" stroke="#6b6457" stroke-width="1.8"/>`;
+sk+=L(96,180,214,164,3,'#8f877a');
+sk+=`<path d="M182 128L196 126L188 190L178 192Z" ${B}/>`;
+sk+=`<path d="M38 192Q60 178 92 176L94 183Q62 186 42 198Z" ${B}/><path d="M50 186L118 194L120 204L48 194Z" ${B}/>`;
+sk+=`<path d="M36 202L112 205L132 218L118 230L40 212Z" ${B}/><path d="M118 210L162 208L166 222L126 230Z" ${B}/><polygon points="158,196 176,192 170,214 156,212" ${B}/>`;
+sk+=`<path d="M188 118Q192 190 182 236L130 246L126 238L176 226Q182 185 178 118Z" ${B}/>`;
+for(let i=0;i<7;i++)sk+=L(186-i*.3,140+i*13,192,142+i*13,1.2);
+sk+=`<polygon points="196,128 236,140 244,166 238,198 206,214 200,170" ${B}/>`+L(240,166,252,168,2.2);
+sk+=`<polygon points="190,218 238,202 242,214 196,232" ${B}/><polygon points="140,246 190,234 196,244 150,256" ${B}/>`;
+for(let i=0;i<6;i++)sk+=`<path d="M${140+i*11} 262Q${150+i*12} 280 ${172+i*12} 284" fill="none" stroke="#6b6457" stroke-width="2.2" stroke-linecap="round"/>`;
+sk+=`<path d="M248 100Q258 160 254 230Q248 262 226 278L220 272Q240 258 244 228Q248 160 240 100Z" ${B}/>`;
+sk+=`<polygon points="238,98 250,96 252,118 242,120" ${B}/><polygon points="222,96 248,88 250,96 226,104" ${B}/>`;
+sk+='</svg>';
+const SKEL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sk);
+
+const band=(x0,x1,f,g,s=10)=>{const a=[],b=[];for(let x=x0;x<x1+s;x+=s){const X=Math.min(x,x1);a.push([r1(X),r1(f(X))]);b.unshift([r1(X),r1(g(X))])}return a.concat(b)};
+const DEF={img:SKEL,w:800,h:340,regions:[
+ {name:'Neurocranium',lab:[150,138],elements:['neurocranium','cranium','parasphenoid','vomer','basioccipital','exoccipital','supraoccipital','frontal','parietal','pterotic','sphenotic','prootic','epiotic','otolith','lacrimal','infraorbital*','nasal'],polys:[[[66,170],[90,140],[140,112],[222,100],[230,155],[165,184],[88,186]]]},
+ {name:'Jaws & suspensorium',lab:[92,212],elements:['premaxilla','maxilla','supramaxilla','dentary','articular','anguloarticular','retroarticular','quadrate','palatine','ectopterygoid','entopterygoid','metapterygoid','hyomandibular','symplectic'],polys:[[[30,178],[100,170],[170,186],[178,216],[130,236],[34,216]]]},
+ {name:'Opercular series',lab:[214,178],elements:['opercle','operculum','preopercle','preoperculum','subopercle','suboperculum','interopercle','interoperculum'],polys:[[[172,116],[196,118],[238,134],[250,168],[240,214],[200,238],[150,260],[124,248],[128,236],[174,222]]]},
+ {name:'Hyoid & gill arches',lab:[172,300],elements:['ceratohyal','epihyal','hypohyal','basihyal','urohyal','branchiostegal*','pharyngeal*','ceratobranchial','epibranchial','basibranchial','hypobranchial','gill arch'],polys:[[[132,266],[205,244],[214,286],[138,286]]]},
+ {name:'Pectoral girdle',lab:[238,72],elements:['cleithrum','supracleithrum','posttemporal','postcleithrum','scapula','coracoid','pectoral radial'],polys:[[[218,86],[254,84],[262,170],[258,235],[236,282],[214,280],[242,236],[244,160],[234,108]]]},
+ {name:'Pelvic girdle',lab:[262,318],elements:['basipterygium','pelvic bone'],polys:[[[234,276],[280,270],[282,292],[232,296]]]},
+ {name:'Abdominal vertebrae & ribs',elements:['first vertebra','atlas','abdominal vertebra','precaudal vertebra','rib','pleural rib','epipleural'],polys:[band(266,456,x=>top(x)+22,x=>x<292?268:bot(x)-4)]},
+ {name:'Caudal vertebrae',elements:['caudal vertebra','penultimate vertebra','ultimate vertebra','urostyle','hypural','epural','parhypural'],polys:[band(458,640,x=>top(x)+22,x=>bot(x)-21),[[638,172],[670,160],[672,234],[638,220]]]},
+ {name:'Fins',elements:['pterygiophore','fin ray','fin spine','dorsal spine','anal spine','lepidotrichia','spine'],polys:[band(290,566,x=>top(x)-dh(x-10)-6,x=>top(x)+21),band(462,556,x=>bot(x)-21,x=>bot(x)+ah(x-10)+6),[[668,168],[776,96],[740,197],[776,298],[668,230]],[[272,284],[336,296],[332,322],[268,300]]]}
+]};
+
+let st, data={cols:[],rows:[]}, sel=-1, mode='sel', draft=[], hist=[], drag=null, stats=null, sqlDb=null;
+try{const s=JSON.parse(localStorage.getItem('zooreg.fish1'));if(s&&s.regions)st=s;}catch(e){}
+if(!st)st=JSON.parse(JSON.stringify(DEF));
+const save=()=>{try{localStorage.setItem('zooreg.fish1',JSON.stringify(st))}catch(e){try{localStorage.setItem('zooreg.fish1',JSON.stringify({...st,img:SKEL}))}catch(_){}}};
+const push=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('#undo').disabled=false};
+
+/* ---------- colour ramp ---------- */
+const C0=[0xef,0xe7,0xf6],C1=[0x4b,0x1d,0x6e];
+const ramp=t=>'rgb('+C0.map((c,i)=>Math.round(c+(C1[i]-c)*Math.max(0,Math.min(1,t)))).join(',')+')';
+const PAL=['#7c3aed','#0e7490','#b45309','#be123c','#15803d','#1d4ed8','#a21caf','#4d7c0f','#c2410c','#0f766e'];
+
+/* ---------- geometry ---------- */
+const area=p=>p.reduce((a,q,i)=>{const r=p[(i+1)%p.length];return a+q[0]*r[1]-r[0]*q[1]},0)/2;
+function centroid(p){const A=area(p);if(Math.abs(A)<1)return p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);let x=0,y=0;p.forEach((q,i)=>{const r=p[(i+1)%p.length],f=q[0]*r[1]-r[0]*q[1];x+=(q[0]+r[0])*f;y+=(q[1]+r[1])*f});return[x/(6*A),y/(6*A)]}
+function toSvg(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svg.getScreenCTM();const q=pt.matrixTransform(m.inverse());return[Math.round(Math.max(0,Math.min(st.w,q.x))),Math.round(Math.max(0,Math.min(st.h,q.y)))]}
+
+/* ---------- statistics ---------- */
+const toRe=p=>new RegExp('^'+norm(p).split('*').map(s=>s.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*')+'$');
+function compute(){
+  if(!data.rows.length){stats=null;return}
+  const ec=$('#cEl').value,nc=$('#cN').value,fc=$('#cF').value,fv=$('#vF').value;
+  const tot=new Map();let all=0;
+  for(const r of data.rows){
+    if(fc&&fv!=='\u0000all'&&String(r[fc]??'')!==fv)continue;
+    const el=norm(r[ec]);if(!el)continue;
+    const n=nc==='\u0000rows'?1:(parseFloat(String(r[nc]??'').replace(',','.'))||0);
+    tot.set(el,(tot.get(el)||0)+n);all+=n;
+  }
+  const res=st.regions.map(r=>({n:0,els:[],re:r.elements.filter(x=>norm(x)).map(toRe)}));
+  const un=[];let mapped=0;
+  for(const [el,n] of tot){const i=res.findIndex(r=>r.re.some(re=>re.test(el)));if(i<0)un.push([el,n]);else{res[i].n+=n;res[i].els.push(el);mapped+=n}}
+  const den=document.querySelector('input[name=den]:checked').value==='a'?all:mapped;
+  res.forEach(r=>r.p=den?100*r.n/den:0);
+  un.sort((a,b)=>b[1]-a[1]);
+  stats={res,un,all,mapped,max:Math.max(0,...res.map(r=>r.p))};
+}
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const pf=p=>p>=10?p.toFixed(0):p.toFixed(1);
+
+/* ---------- drawing ---------- */
+function plate(exp){
+  const k=st.w/800;let s=`<image href="${esc(st.img)}" x="0" y="0" width="${st.w}" height="${st.h}"/>`;
+  st.regions.forEach((r,i)=>{
+    const R=stats&&stats.res[i],has=R&&R.n>0;
+    const fill=stats?(has?ramp(stats.max?R.p/stats.max:0):'none'):PAL[i%PAL.length];
+    const op=stats?(has?.78:0):.28,on=!exp&&i===sel;
+    r.polys.forEach(p=>{s+=`<polygon ${exp?'':`class="reg" data-i="${i}"`} points="${p.map(q=>q.join(',')).join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${on?'#e8590c':(stats?'#4b1d6e':PAL[i%PAL.length])}" stroke-width="${(on?3.5:1.6)*k}" ${has||!stats?'':`stroke-dasharray="${6*k} ${4*k}"`}/>`});
+  });
+  st.regions.forEach((r,i)=>{
+    if(!r.polys.length)return;const big=r.polys.reduce((a,b)=>Math.abs(area(b))>Math.abs(area(a))?b:a);const[c0,c1]=r.lab||centroid(big);
+    const R=stats&&stats.res[i];const t1=R?pf(R.p)+'%':'',t2=r.name;
+    const halo=`paint-order="stroke" stroke="#fff" stroke-width="${4*k}" stroke-linejoin="round"`;
+    s+=`<g pointer-events="none" font-family="IBM Plex Sans,Arial,sans-serif" text-anchor="middle" fill="#17181b">`;
+    if(t1)s+=`<text x="${c0}" y="${c1}" font-size="${17*k}" font-weight="700" ${halo}>${esc(t1)}</text>`;
+    s+=`<text x="${c0}" y="${c1+(t1?15:5)*k}" font-size="${11.5*k}" ${halo}>${esc(t2)}</text></g>`;
+  });
+  return s;
+}
+function render(){
+  svg.setAttribute('viewBox',`0 0 ${st.w} ${st.h}`);
+  let s=plate(false);const k=st.w/800;
+  if(mode==='sel'&&sel>=0&&st.regions[sel])st.regions[sel].polys.forEach((p,pi)=>p.forEach((q,vi)=>{s+=`<circle data-p="${pi}" data-v="${vi}" cx="${q[0]}" cy="${q[1]}" r="${7*k}" fill="#fff" stroke="#e8590c" stroke-width="${2.5*k}" style="cursor:grab"/>`}));
+  if(draft.length){s+=`<polyline points="${draft.map(q=>q.join(',')).join(' ')}${draft.length>2?' '+draft[0].join(','):''}" fill="#e8590c" fill-opacity=".15" stroke="#e8590c" stroke-width="${2.5*k}" stroke-dasharray="${5*k} ${3*k}"/>`;draft.forEach(q=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${5*k}" fill="#e8590c"/>`)}
+  svg.innerHTML=s;
+  $('#lg1').textContent=stats&&stats.max?pf(stats.max)+'%':'–';
+}
+
+/* ---------- region list & editor ---------- */
+function chips(){
+  $('#rCount').textContent=st.regions.length+' defined';
+  svg.classList.toggle('lock',mode==='draw'||sel>=0);
+  $('#chips').innerHTML=st.regions.map((r,i)=>`<button data-i="${i}" class="${i===sel?'cur':''}"><span class="sw" style="background:${stats&&stats.res[i].n?ramp(stats.max?stats.res[i].p/stats.max:0):PAL[i%PAL.length]}"></span>${esc(r.name)}</button>`).join('');
+}
+function panel(){
+  chips();
+  const r=st.regions[sel];
+  $('#ed').innerHTML=r?`<div class="grid2"><label class="f">Name<input id="eName" type="text" value="${esc(r.name)}"></label>
+    <label class="f">Parts on the picture<span class="row" style="margin-top:4px">${r.polys.length} outline${r.polys.length===1?'':'s'} <button id="eDelPart" ${r.polys.length<2?'disabled':''}>Remove last</button></span></label></div>
+    <label class="f" style="margin-top:10px">Element names, one per line (* matches anything, e.g. phalanx*)<textarea id="eEls">${esc(r.elements.join('\n'))}</textarea></label>
+    <div class="row"><button id="eDel">Delete region</button><span class="muted" id="eMatch">${stats?`Matched in data: ${stats.res[sel].els.length?esc(stats.res[sel].els.join(', ')):'none'}`:''}</span></div>`
+    :`<p class="muted" style="margin:0">Tap a region on the picture or above to edit it.</p>`;
+  if(!r)return;
+  const nm=$('#eName'),el=$('#eEls');
+  let pend=false;nm.onfocus=el.onfocus=()=>{pend=true};const once=()=>{if(pend){push();pend=false}};
+  nm.oninput=()=>{once();r.name=nm.value;save();render();chips();results()};
+  el.oninput=()=>{once();r.elements=el.value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);save();update(false);if(stats)$('#eMatch').textContent='Matched in data: '+(stats.res[sel].els.join(', ')||'none')};
+  $('#eDel').onclick=()=>{push();st.regions.splice(sel,1);sel=-1;save();update()};
+  $('#eDelPart').onclick=()=>{push();r.polys.pop();save();update()};
+}
+
+/* ---------- results ---------- */
+function results(){
+  if(!stats){$('#res').innerHTML='Load data to see each region\'s share.';$('#sum').textContent='';return}
+  const S=stats;$('#sum').textContent=`${fmt(S.all)} NISP, ${S.all?pf(100*S.mapped/S.all):0}% mapped`;
+  const order=st.regions.map((r,i)=>i).sort((a,b)=>S.res[b].n-S.res[a].n);
+  let h=`<table class="rt"><thead><tr><th>Region</th><th class="num">NISP</th><th class="num">%</th><th style="width:30%"></th></tr></thead><tbody>`;
+  h+=order.map(i=>`<tr><td>${esc(st.regions[i].name)}</td><td class="num">${fmt(S.res[i].n)}</td><td class="num">${pf(S.res[i].p)}</td><td><div class="bar" style="width:${S.max?S.res[i].p/S.max*100:0}%"></div></td></tr>`).join('');
+  h+='</tbody></table>';
+  if(S.un.length)h+=`<div class="um"><b>Not mapped</b> <span class="muted">${fmt(S.un.reduce((a,u)=>a+u[1],0))} NISP${sel>=0?`, tap Add to put an element in ${esc(st.regions[sel].name)}`:', select a region to assign these'}</span><ul>${S.un.map((u,j)=>`<li><span>${esc(u[0])} <span class="muted">${fmt(u[1])}</span></span>${sel>=0?`<button data-u="${j}">Add</button>`:''}</li>`).join('')}</ul></div>`;
+  $('#res').innerHTML=h;
+  $('#res').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{push();st.regions[sel].elements.push(S.un[+b.dataset.u][0]);save();update()});
+}
+function update(full=true){compute();render();if(full)panel();else chips();results()}
+
+/* ---------- mode & toolbar ---------- */
+function setMode(m){mode=m;draft=[];$('#mSel').classList.toggle('on',m==='sel');$('#mDraw').classList.toggle('on',m==='draw');svg.classList.toggle('drawing',m==='draw');svg.classList.toggle('lock',m==='draw'||sel>=0);
+  $('#hint').textContent=m==='draw'?'Tap or click around the bones to place corner points, then finish. Esc cancels, Backspace removes the last point.':'Select a region to edit its name and elements, or drag its corner handles. Switch to Draw to outline a new one.';tb();render()}
+function tb(){const d=mode==='draw',ok=draft.length>2;$('#fNew').disabled=!(d&&ok);$('#fAdd').disabled=!(d&&ok&&sel>=0);$('#uPt').disabled=!(d&&draft.length)}
+function finish(add){if(draft.length<3)return;push();if(add&&sel>=0)st.regions[sel].polys.push(draft);else{st.regions.push({name:'Region '+(st.regions.length+1),elements:[],polys:[draft]});sel=st.regions.length-1}
+  draft=[];save();setMode('sel');update();const n=$('#eName');if(n&&!add){n.focus();n.select()}}
+$('#mSel').onclick=()=>setMode('sel');$('#mDraw').onclick=()=>setMode('draw');
+$('#fNew').onclick=()=>finish(false);$('#fAdd').onclick=()=>finish(true);
+$('#uPt').onclick=()=>{draft.pop();tb();render()};
+$('#undo').onclick=()=>{const h=hist.pop();if(h){st=JSON.parse(h);if(sel>=st.regions.length)sel=-1;save();update()}$('#undo').disabled=!hist.length};
+document.addEventListener('keydown',e=>{if(mode!=='draw'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key==='Escape'){draft=[];tb();render()}else if(e.key==='Backspace'){e.preventDefault();draft.pop();tb();render()}else if(e.key==='Enter')finish(false)});
+
+svg.addEventListener('pointerdown',e=>{
+  if(mode==='draw'){draft.push(toSvg(e));tb();render();return}
+  const h=e.target.closest('[data-v]');
+  if(h){push();drag={p:+h.dataset.p,v:+h.dataset.v};svg.setPointerCapture(e.pointerId);svg.style.touchAction='none';e.preventDefault();return}
+  const pg=e.target.closest('[data-i]');sel=pg?+pg.dataset.i:-1;update();
+});
+svg.addEventListener('pointermove',e=>{if(!drag)return;st.regions[sel].polys[drag.p][drag.v]=toSvg(e);render()});
+const endDrag=()=>{if(drag){drag=null;svg.style.touchAction='';save();update()}};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+$('#chips').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;if(mode!=='sel')setMode('sel');update()}};
+
+/* ---------- picture ---------- */
+const readURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+$('#imgIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=await readURL(f);const im=new Image();
+  im.onload=()=>{push();const W=im.naturalWidth||800,H=im.naturalHeight||490,sx=W/st.w,sy=H/st.h;
+    st.img=url;st.regions.forEach(r=>{r.polys=r.polys.map(p=>p.map(q=>[Math.round(q[0]*sx),Math.round(q[1]*sy)]));if(r.lab)r.lab=[Math.round(r.lab[0]*sx),Math.round(r.lab[1]*sy)]});
+    st.w=W;st.h=H;save();update();$('#hint').textContent='Outlines were stretched onto the new picture. Drag their corners to fit, delete and redraw them, or Undo.'};
+  im.src=url;e.target.value=''};
+
+/* ---------- data ---------- */
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/,1)[0];
+  const d=[',',';','\t','|'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===d){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  const cols=(rows.shift()||[]).map((s,i)=>s.trim()||'column '+(i+1));
+  return{cols,rows:rows.filter(r=>r.some(x=>String(x).trim()!=='')).map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]??''])))}}
+function setData(d,label){data=d;$('#dInfo').textContent=`${d.rows.length} rows · ${label}`;
+  const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`,cs=d.cols;
+  $('#cEl').innerHTML=cs.map(c=>opt(c,c)).join('');$('#cN').innerHTML=opt('\u0000rows','(count rows, 1 per row)')+cs.map(c=>opt(c,c)).join('');
+  $('#cF').innerHTML=opt('','(no filter)')+cs.map(c=>opt(c,c)).join('');
+  const pick=(re)=>cs.find(c=>re.test(c));
+  $('#cEl').value=pick(/element|bone|skel|anat|elem/i)||cs[0]||'';
+  $('#cN').value=pick(/nisp|count|antal|^n$|quant|frag/i)||'\u0000rows';
+  const tx=pick(/taxon|species|art|taxa/i);$('#cF').value=tx||'';fillVals();
+  if(tx){const vals=[...new Set(d.rows.map(r=>String(r[tx]??'')))];const top=vals.map(v=>[v,d.rows.filter(r=>r[tx]===v).length]).sort((a,b)=>b[1]-a[1])[0];if(top)$('#vF').value=top[0]}
+  update()}
+function fillVals(){const c=$('#cF').value;const vals=c?[...new Set(data.rows.map(r=>String(r[c]??'')))].sort():[];
+  $('#vF').innerHTML=`<option value="\u0000all">(all)</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v||'(empty)')}</option>`).join('');$('#vF').disabled=!c}
+$('#cF').onchange=()=>{fillVals();update()};['#cEl','#cN','#vF'].forEach(s=>$(s).onchange=()=>update());
+document.querySelectorAll('input[name=den]').forEach(r=>r.onchange=()=>update());
+$('#csvIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#sqlBox').hidden=true;setData(parseCSV(await f.text()),f.name);e.target.value=''};
+$('#usePaste').onclick=()=>{const t=$('#paste').value;if(t.trim()){$('#sqlBox').hidden=true;setData(parseCSV(t),'pasted')}};
+
+function loadSqlJs(){return new Promise((ok,no)=>{if(window.initSqlJs)return ok(window.initSqlJs);const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm-memory-growth.js';s.onload=()=>ok(window.initSqlJs);s.onerror=()=>no(new Error('Could not load the SQLite reader'));document.body.appendChild(s)})}
+$('#dbIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('#sqlBox').hidden=false;$('#sqlMsg').textContent='Opening '+f.name+'…';
+  try{const init=await loadSqlJs();const SQL=await init();sqlDb=new SQL.Database(new Uint8Array(await f.arrayBuffer()));
+    const t=sqlDb.exec("SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name");const names=t.length?t[0].values.map(v=>v[0]):[];
+    $('#tbl').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');const guess=names.find(n=>/fauna|bone|zoo|nisp|spec/i.test(n))||names[0];
+    if(guess){$('#tbl').value=guess;$('#sql').value=`SELECT * FROM "${guess.replace(/"/g,'""')}"`}
+    $('#sqlMsg').textContent=names.length+' tables. Edit the query to join or group, then run.';if(guess)runSql()}
+  catch(err){$('#sqlMsg').textContent=err.message}};
+$('#tbl').onchange=()=>{$('#sql').value=`SELECT * FROM "${$('#tbl').value.replace(/"/g,'""')}"`;runSql()};
+function runSql(){try{const r=sqlDb.exec($('#sql').value);if(!r.length){$('#sqlMsg').textContent='Query returned no rows.';return}
+  const{columns,values}=r[r.length-1];setData({cols:columns,rows:values.map(v=>Object.fromEntries(columns.map((c,i)=>[c,v[i]==null?'':String(v[i])])))},'SQLite query');$('#sqlMsg').textContent=values.length+' rows loaded.'}
+  catch(err){$('#sqlMsg').textContent=err.message}}
+$('#runSql').onclick=()=>{if(sqlDb)runSql()};
+
+$('#sample').onclick=()=>{const pe={parasphenoid:4,vomer:3,basioccipital:6,frontal:2,otolith:5,premaxilla:18,maxilla:12,dentary:21,articular:14,quadrate:9,palatine:3,hyomandibular:5,opercle:11,preopercle:13,subopercle:2,interopercle:3,ceratohyal:7,epihyal:3,urohyal:4,branchiostegal:6,'pharyngeal plate':2,cleithrum:16,supracleithrum:5,posttemporal:7,basipterygium:2,'first vertebra':8,'abdominal vertebra':112,'caudal vertebra':145,'ultimate vertebra':6,hypural:3,pterygiophore:24,'fin spine':19,'fin ray':10,rib:15,scale:40,'vertebra indet.':22};
+  const pp={vomer:2,dentary:6,premaxilla:4,maxilla:3,articular:3,preopercle:4,opercle:3,cleithrum:5,ceratohyal:2,'abdominal vertebra':38,'caudal vertebra':51,'fin spine':6,scale:9};
+  const rows=[];for(const[e,n]of Object.entries(pe)){rows.push({taxon:'perch',context:'Phase 1',element:e,nisp:String(n)});rows.push({taxon:'perch',context:'Phase 2',element:e,nisp:String(Math.round(n*.6))})}
+  for(const[e,n]of Object.entries(pp))rows.push({taxon:'pikeperch',context:'Phase 1',element:e,nisp:String(n)});
+  $('#sqlBox').hidden=true;setData({cols:['taxon','context','element','nisp'],rows},'sample data (invented)')};
+
+/* ---------- export ---------- */
+const dlg=$('#dlg');$('#dlgX').onclick=()=>dlg.close();
+function show(html){$('#dlgBody').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+async function copy(text,what){try{await navigator.clipboard.writeText(text);show(`<p>${esc(what)} copied to the clipboard.</p>`)}catch(e){show(`<p>Copy this ${esc(what.toLowerCase())}:</p><textarea readonly>${esc(text)}</textarea>`)}}
+$('#cpCsv').onclick=()=>{if(!stats)return show('<p>Load data first.</p>');const q=v=>/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  const lines=['region,nisp,percent,elements_matched',...st.regions.map((r,i)=>[q(r.name),fmt(stats.res[i].n),stats.res[i].p.toFixed(2),q(stats.res[i].els.join('; '))].join(',')),...stats.un.map(u=>['(not mapped)',fmt(u[1]),'',q(u[0])].join(','))];copy(lines.join('\n'),'Results CSV')};
+$('#cpTpl').onclick=()=>copy(JSON.stringify(st),'Template');
+$('#tplIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';try{const t=JSON.parse(await f.text());if(!Array.isArray(t.regions))throw 0;push();st=t;sel=-1;save();update()}catch(_){show('<p>That file is not a region template.</p>')}};
+$('#png').onclick=()=>{const k=st.w/800,lh=46*k;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${st.w} ${st.h+lh}" width="${st.w}" height="${st.h+lh}"><rect width="100%" height="100%" fill="#fff"/>${plate(true)}`;
+  if(stats){s+=`<defs><linearGradient id="g"><stop offset="0" stop-color="${ramp(0)}"/><stop offset="1" stop-color="${ramp(1)}"/></linearGradient></defs><g font-family="Arial,sans-serif" font-size="${13*k}" fill="#333"><text x="${20*k}" y="${st.h+26*k}">0%</text><rect x="${52*k}" y="${st.h+15*k}" width="${200*k}" height="${12*k}" fill="url(#g)"/><text x="${260*k}" y="${st.h+26*k}">${esc(pf(stats.max))}% of ${document.querySelector('input[name=den]:checked').value==='a'?'all':'mapped'} NISP (n = ${esc(fmt(document.querySelector('input[name=den]:checked').value==='a'?stats.all:stats.mapped))})</text></g>`}
+  s+='</svg>';const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);const im=new Image();
+  im.onload=()=>{let out=url;try{const c=document.createElement('canvas'),sc=Math.min(3,2400/st.w);c.width=st.w*sc;c.height=(st.h+lh)*sc;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/png')}catch(e){}
+    show(`<p style="margin-top:0">Right-click or long-press the picture to save or copy it.</p><img src="${out}" alt="Skeleton shaded by share of NISP per region">`)};
+  im.onerror=()=>show('<p>The picture could not be rendered.</p>');im.src=url};
+
+update();
+}
+</script>
+</body>
+</html>

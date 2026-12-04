@@ -1,0 +1,66 @@
+# Skeletal Region Mapper: handover for Claude Code
+
+You are picking up a small zooarchaeology tool that was prototyped in a Claude chat session.
+Read this file first, then `docs/`.
+
+## What it is
+
+A single self-contained web page (`src/region-mapper.html`, about 430 lines, vanilla JS, no build step).
+The user:
+
+1. puts a skeleton picture on screen (a schematic perch, family Percidae, is built in),
+2. outlines body regions on it as polygons,
+3. lists which element names belong to each region (with `*` wildcards),
+4. loads NISP data (CSV/TSV file, pasted rows, or a SQLite file plus SQL query),
+5. sees each region shaded by its share of NISP, with a table and a list of unmapped element names,
+6. saves the result as a PNG, copies a results CSV, and saves/loads the region "template" as JSON.
+
+It currently runs as a hosted Claude artifact (a sandboxed iframe on claude.ai). That is why some
+choices look unusual (see `docs/architecture.md`, "Why it looks like this").
+
+## Goals for this session (from the owner, Jonatan)
+
+1. **Architecture**: review it and decide what it should become (keep as one file, split into modules, add a build?).
+2. **Data in and out**: how data gets into the tool and how results leave it. Especially, how it should
+   connect to the real research database, which is not yet known. See `docs/data-io.md`.
+3. **Running it**: a PhD researcher with no computer literacy must be able to run it with no install,
+   no terminal and no configuration. See `docs/running-for-non-technical-users.md`.
+
+Start by asking Jonatan the open questions at the end of `docs/running-for-non-technical-users.md`
+if he hasn't already answered them. The answers drive most of the decisions.
+
+## Layout
+
+```
+src/region-mapper.html        the whole app (HTML + CSS + JS in one file)
+samples/                      test data (all invented)
+  fish_nisp_aggregated.csv    taxon,context,element,nisp: one row per element and context
+  fish_nisp_semicolon.csv     same, semicolon-separated, Swedish headers, BOM (Excel-in-Sweden style)
+  fish_specimens.sqlite       normalised: taxon, context, specimen tables + view fauna_flat (1 row per specimen)
+  fish_perch_template.json    the built-in perch template as the app exports it
+tests/smoke_test.py           Playwright smoke test of the main paths
+docs/architecture.md          state, data flow, code map, design decisions
+docs/data-io.md               every way data enters and leaves, formats, limits
+docs/running-for-non-technical-users.md   deployment options and a recommendation
+docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
+```
+
+## Run and test
+
+- Open `src/region-mapper.html` in a browser. Nothing else is needed, except internet for the
+  SQLite reader (sql.js is loaded from cdnjs on demand) and for the web fonts (cosmetic).
+- Tests: `pip install playwright && playwright install chromium && python tests/smoke_test.py`
+  (env `CHROME=/path/to/chrome` to use a system Chrome).
+- **The SQLite path has not been tested end to end.** The prototyping sandbox could not reach
+  cdnjs, so the test skips it. Run the smoke test on a machine with internet first. If it fails,
+  that's the first bug to fix.
+
+## Conventions in the current code
+
+- All user-supplied strings go through `esc()` before entering HTML/SVG strings. Keep it that way:
+  element names come from foreign databases.
+- Coordinates are in the picture's own pixel space (SVG `viewBox` = image natural size).
+- `update(full)` is the only way to refresh after a state change: compute, then render, then panel, then results.
+- Call `push()` before mutating `st` so Undo works. `save()` after.
+- Keep the app working as a single static file unless Jonatan decides otherwise. Zero-install
+  is a hard requirement for the end user.
