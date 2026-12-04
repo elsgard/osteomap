@@ -1,7 +1,7 @@
 # Approvals log
 
 A record of **who approved what, and for which version**. Scientific content, the technical
-verification of the code, and the text that explains the tool all need a named, qualified approver before release. Only add entries here when
+verification of the code, the end-to-end check against proven data, and the text that explains the tool all need a named, qualified approver before release. Only add entries here when
 the person has actually approved. Never fill them in on anyone's behalf.
 
 Rules:
@@ -30,6 +30,15 @@ must not be the code's author.
 | Date | Verifier (name) | Role / qualification | Scope (sections A–G) | Version | Evidence | Issues found / follow-up |
 |---|---|---|---|---|---|---|
 | | | | | | | |
+
+## Reference data verification
+
+The PhD's end-to-end check of the finished tool against published or previously trusted results
+(`docs/reference-data-verification.md`).
+
+| Date | Run by (name) | Role | Datasets (folder under samples/reference/) | Source permission recorded? | Version | Result | Evidence |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
 
 ## Text
 

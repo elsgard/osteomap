@@ -3,36 +3,46 @@
 You are picking up a small zooarchaeology tool that was prototyped in a Claude chat session.
 Read this file first, then `docs/`.
 
-> **Gate before anything is published:** the method has not been scientifically validated.
-> `docs/scientific-validation.md` lists every formula, rule and anatomical assumption the PhD must verify
-> and sign off. Don't announce, tag a release, mint a DOI or describe the tool as a method until that
-> sign-off table is filled in. If the PhD changes the method, change the code and the test vectors to match.
-> After that, `docs/technical-verification.md` must be completed by an independent technical reviewer: someone
-> other than the code's author (and not you) checks that the code computes the approved formulas correctly,
-> including an independent reference implementation for cross-checking.
+> **Gate before anything is published.** Nothing is announced, tagged, released, given a DOI or described as a
+> method until all of these steps are done and recorded in `docs/approvals.md`, in this order:
+>
+> 1. **Formulas written down from the code** (done: "as built" sections of `docs/scientific-validation.md`).
+>    Optionally, a tech person confirms the description matches the code before the PhD reviews it.
+> 2. **Scientific validation** by the PhD: are these the right formulas, rules and anatomy?
+>    `docs/scientific-validation.md`. Corrections go into the spec first.
+> 3. **Code updated** to match the approved spec, with test vectors updated to match.
+> 4. **Technical verification** by an independent reviewer (not the code's author, not you): does the code
+>    compute the approved formulas correctly? `docs/technical-verification.md`.
+> 5. **Verification against proven data** by the PhD: the finished tool, run end to end on published or
+>    previously trusted assemblages, reproduces the known results. `docs/reference-data-verification.md`.
+> 6. **Text approval** of the README, docs, UI text and paper text, then release.
+>
+> A failure at step 5 sends the change back to step 2 or 4, and invalidates the approvals for the changed part.
 
 ## Approvals must be recorded (ask, don't assume)
 
-Three kinds of content need a named human approver, recorded in `docs/approvals.md`:
+Four kinds of content need a named human approver, recorded in `docs/approvals.md`:
 
 1. **Scientific content**: formulas and algorithms (NISP shares, any MNI/MNE/MAU), element-to-region
    assignments, templates and drawings, test vectors, and methodological claims.
 2. **Technical verification**: that the implementation matches the approved formulas
    (`docs/technical-verification.md`). The reviewer must be independent of the code's author.
-3. **Text**: user-facing wording in the tool (labels, help, warnings, legends), README and docs, and any
+3. **Reference data verification**: the PhD's end-to-end check against proven data
+   (`docs/reference-data-verification.md`), including which datasets and their source/permission.
+4. **Text**: user-facing wording in the tool (labels, help, warnings, legends), README and docs, and any
    text describing the tool in the paper or announcements.
 
 What you must do:
 
 - **At the start of each session, ask Jonatan** whether anything has been approved or verified since the last entry in
-  `docs/approvals.md` (scientific, technical or text). For each approval, ask for: the approver's name, their role/qualification and affiliation,
+  `docs/approvals.md` (scientific, technical, reference data or text). For each approval, ask for: the approver's name, their role/qualification and affiliation,
   the date, exactly what was approved (scope), which version (commit) they reviewed, and where the approval is
   documented (email, signed PDF, PR review). Then add a row. Never invent or infer an approver, and never
   record Jonatan's or your own review as scientific approval unless Jonatan states he is the qualified approver.
 - **When you change approved content**, say so explicitly: name the approval it invalidates and add a
   "needs re-approval" note to the log. Approval covers the reviewed commit only.
 - **Before any release step** (tag, GitHub release, Zenodo DOI, Pages announcement, paper submission),
-  check that every scientific, technical and text item in scope has a current approval. If not, stop and list
+  check that every scientific, technical, reference-data and text item in scope has a current approval. If not, stop and list
   what is missing instead of proceeding.
 - Keep the sign-off table in `docs/scientific-validation.md` consistent with `docs/approvals.md`;
   the approvals log is the source of truth.
@@ -86,7 +96,8 @@ docs/running-for-non-technical-users.md   deployment options and a recommendatio
 docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
 docs/scientific-validation.md             formulas and assumptions the PhD must verify before release (sign-off table)
 docs/technical-verification.md            checklist for an independent technical reviewer: code vs. approved formulas
-docs/approvals.md                         log of who approved scientific content, technical verification and text, for which commit
+docs/reference-data-verification.md      PhD's end-to-end check against published/trusted assemblages
+docs/approvals.md                         log of all approvals (scientific, technical, reference data, text), per commit
 ```
 
 ## Run and test
