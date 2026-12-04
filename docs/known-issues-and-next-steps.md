@@ -24,6 +24,13 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 
 ## Features likely wanted
 
+- **MNI mode (proposed, not built).** A NISP/MNI switch with a side-column picker. Each template element gets
+  "paired?" and "count per individual". Element MNI = max(L, R) for paired elements, the count for single elements,
+  and ceil(count / per-individual) for serial elements such as vertebrae. Region MNI = max of its elements; assemblage
+  MNI = max over regions. Regions are shaded by region MNI / max region MNI (a %MAU-like profile). It needs MNE-level data
+  (fragments of one element must not be counted twice), and optionally size classes. The formulas must be added
+  to `docs/scientific-validation.md` and approved before release.
+
 - **Normalisation:** an optional "expected count per individual" per region (e.g. 21 abdominal vertebrae in perch)
   to give MAU-style values instead of raw NISP shares. Raw NISP over-weights vertebrae in fish.
 - Side (L/R) split, or MNE/MNI per region when the data has side/portion.

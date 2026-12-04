@@ -1,0 +1,32 @@
+# Approvals log
+
+A record of **who approved what, and for which version**. Scientific content and the text that
+explains the tool both need a named, qualified approver before release. Only add entries here when
+the person has actually approved. Never fill them in on anyone's behalf.
+
+Rules:
+
+- One row per approval. Never edit or delete old rows; if something is withdrawn or superseded, add a new row saying so.
+- **Version** is the git commit hash (short form) the approver reviewed. Approval covers that version only.
+  If the approved content changes afterwards, it needs a new approval.
+- **Scope** names exactly what was approved, e.g. "scientific-validation.md §1–3", "perch template regions + drawing",
+  "UI text", "README", "paper methods section", "test vectors §6".
+- **Evidence**: where the approval was given (email of 2027-01-12, signed PDF, PR review link, meeting notes).
+
+## Scientific content
+
+Covers formulas and algorithms, element-to-region assignments, templates and drawings, test vectors, and
+methodological claims.
+
+| Date | Approver (name) | Role / qualification | Affiliation | Scope | Version | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+## Text
+
+Covers user-facing text in the tool (labels, help, warnings, captions), the README, documentation, the
+paper's description of the tool, and any announcement.
+
+| Date | Approver (name) | Role | Scope | Version | Evidence | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |

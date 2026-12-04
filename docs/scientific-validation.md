@@ -183,13 +183,16 @@ Expected: mapped = 72, all = 82.
 
 ## Sign-off
 
-| Section | Checked by | Date | Outcome / changes required |
-|---|---|---|---|
-| 1 Measure | | | |
-| 2 Input | | | |
-| 3 Assignment | | | |
-| 4 Perch template & drawing | | | |
-| 5 Visual encoding | | | |
-| 6 Example values | | | |
-| 7 Literature | | | |
-| 8 Reporting | | | |
+Record each sign-off in `docs/approvals.md` too (name, role, affiliation, commit reviewed, evidence).
+That log is the source of truth; this table is a summary.
+
+| Section | Checked by (name, role) | Date | Commit reviewed | Outcome / changes required |
+|---|---|---|---|---|
+| 1 Measure | | | | |
+| 2 Input | | | | |
+| 3 Assignment | | | | |
+| 4 Perch template & drawing | | | | |
+| 5 Visual encoding | | | | |
+| 6 Example values | | | | |
+| 7 Literature | | | | |
+| 8 Reporting | | | | |
