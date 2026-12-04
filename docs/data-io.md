@@ -41,7 +41,7 @@ English variants. Options:
 |---|---|---|
 | Shaded picture | downloads PNG (≤2400 px wide, legend included) and SVG (vector, best for publication) | PNG shown in a dialog to save manually |
 | Results | downloads `region-map-<filter>-<date>.csv`: `region,nisp,percent,elements_matched`, plus unmapped rows (UTF-8 with BOM so Excel reads å/ä/ö) | copied to clipboard |
-| Template | downloads `region-template-<date>.json`; always autosaved to `localStorage['zooreg.fish1']` | copied to clipboard |
+| Template | downloads `region-template-<date>.json`; always autosaved to `localStorage['osteomap.fish1']` | copied to clipboard |
 
 `localStorage` is per browser and per origin. Clearing browser data loses it, and on `file://` URLs
 browsers treat origin differently (Chrome shares one origin for all local files, Firefox scopes per file).

@@ -1,7 +1,7 @@
 // Offline support for the GitHub Pages build.
 // Same-origin files: network first (so updates arrive), cache as fallback.
 // Libraries from cdnjs (sql.js, SheetJS): cache first; pre-fetched at install so they work offline.
-const CACHE = 'region-mapper-v1';
+const CACHE = 'osteomap-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm-memory-growth.js',

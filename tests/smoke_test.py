@@ -1,4 +1,4 @@
-"""Smoke test for src/region-mapper.html.
+"""Smoke test for src/osteomap.html.
 
 Runs the page in headless Chromium and checks the main data paths:
 default template, sample data, CSV (comma and semicolon), SQLite and Excel (need
@@ -13,7 +13,7 @@ import os, sys, pathlib, tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PAGE = (ROOT / "src" / "region-mapper.html").as_uri()
+PAGE = (ROOT / "src" / "osteomap.html").as_uri()
 S = ROOT / "samples"
 fails = []
 

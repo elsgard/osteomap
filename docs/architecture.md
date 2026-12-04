@@ -55,7 +55,7 @@ user edits regions / columns / filter ──────────────
 5. Share = region NISP / denominator, where the denominator is mapped NISP (default) or all NISP.
 6. Colour = linear ramp relative to the **largest** share, not an absolute 0–100 scale.
 
-## Code map (src/region-mapper.html)
+## Code map (src/osteomap.html)
 
 Sections are marked `/* ---------- name ---------- */`:
 

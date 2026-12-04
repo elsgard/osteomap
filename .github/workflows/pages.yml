@@ -23,7 +23,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site/samples
-          cp src/region-mapper.html _site/index.html
+          cp src/osteomap.html _site/index.html
           cp src/manifest.webmanifest src/sw.js src/icon.svg src/icon-192.png src/icon-512.png _site/
           cp samples/* _site/samples/
       - uses: actions/configure-pages@v5

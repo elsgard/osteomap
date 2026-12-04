@@ -1,4 +1,4 @@
-# Skeletal Region Mapper: handover for Claude Code
+# OsteoMap: handover for Claude Code
 
 You are picking up a small zooarchaeology tool that was prototyped in a Claude chat session.
 Read this file first, then `docs/`.
@@ -53,7 +53,7 @@ What you must do:
 
 ## What it is
 
-A single self-contained web page (`src/region-mapper.html`, about 430 lines, vanilla JS, no build step).
+A single self-contained web page (`src/osteomap.html`, about 430 lines, vanilla JS, no build step).
 The user:
 
 1. puts a skeleton picture on screen (a schematic perch, family Percidae, is built in),
@@ -83,7 +83,7 @@ if he hasn't already answered them. The answers drive most of the decisions.
 ## Layout
 
 ```
-src/region-mapper.html        the whole app (HTML + CSS + JS in one file)
+src/osteomap.html             the whole app (HTML + CSS + JS in one file)
 src/sw.js, manifest.webmanifest, icon*   PWA bits for the Pages build
 .github/workflows/pages.yml   assembles _site/ from src/ + samples/ and deploys to Pages
 samples/                      test data (all invented)
@@ -106,7 +106,7 @@ docs/approvals.md                         log of all approvals (scientific, tech
 
 ## Run and test
 
-- Open `src/region-mapper.html` in a browser. Nothing else is needed, except internet the first time
+- Open `src/osteomap.html` in a browser. Nothing else is needed, except internet the first time
   a SQLite or Excel file is opened (sql.js and SheetJS load from cdnjs on demand; the service worker caches them).
 - To try the Pages build with the service worker: copy src/ as the workflow does into a folder and run
   `python3 -m http.server` there, then open http://localhost:8000.

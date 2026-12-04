@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skeletal Region Mapper</title>
+<title>OsteoMap</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#4b1d6e">
@@ -47,7 +47,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
 .legend i{flex:0 1 220px;height:12px;border-radius:3px;background:linear-gradient(90deg,#efe7f6,#4b1d6e)}
 </style>
 <header>
-  <h1>Skeletal region mapper</h1>
+  <h1>OsteoMap</h1>
   <p>Draw body regions on any skeleton picture, map element names to them, load NISP from CSV, Excel or a SQLite database, and see each region's share.</p>
   <button id="newProj" title="Clear the picture, regions and loaded data to start a new project">New project</button>
 </header>
@@ -224,9 +224,9 @@ const DEF={img:SKEL,w:800,h:340,regions:[
 ]};
 
 let st, data={cols:[],rows:[]}, sel=-1, mode='sel', draft=[], hist=[], drag=null, stats=null, sqlDb=null;
-try{const s=JSON.parse(localStorage.getItem('zooreg.fish1'));if(s&&s.regions)st=s;}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('osteomap.fish1'));if(s&&s.regions)st=s;}catch(e){}
 if(!st)st=JSON.parse(JSON.stringify(DEF));
-const save=()=>{try{localStorage.setItem('zooreg.fish1',JSON.stringify(st))}catch(e){try{localStorage.setItem('zooreg.fish1',JSON.stringify({...st,img:SKEL}))}catch(_){}}};
+const save=()=>{try{localStorage.setItem('osteomap.fish1',JSON.stringify(st))}catch(e){try{localStorage.setItem('osteomap.fish1',JSON.stringify({...st,img:SKEL}))}catch(_){}}};
 const push=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('#undo').disabled=false};
 
 /* ---------- colour ramp ---------- */

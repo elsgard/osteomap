@@ -26,7 +26,7 @@ For the rows that pass the filter:
   share(region)  = 100 × NISP(region) / D,   where D = mapped (default) or all (user's choice)
 ```
 
-Code: `compute()` in `src/region-mapper.html`.
+Code: `compute()` in `src/osteomap.html`.
 
 **To check:**
 

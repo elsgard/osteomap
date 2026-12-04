@@ -1,6 +1,6 @@
 {
-  "name": "Skeletal Region Mapper",
-  "short_name": "Region Mapper",
+  "name": "OsteoMap",
+  "short_name": "OsteoMap",
   "description": "Shade a skeleton by the share of NISP in each body region.",
   "start_url": "./",
   "scope": "./",
