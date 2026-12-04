@@ -6,6 +6,8 @@
 |---|---|---|
 | CSV/TSV file | file picker | Delimiter auto-detected from the header line (`,` `;` tab `|`). UTF-8; BOM stripped. Quoted fields with `""` escapes and newlines are handled. **Not handled:** other encodings (old Windows-1252 exports with å/ä/ö will show mojibake), or a header that isn't on line 1. |
 | Pasted rows | textarea | Copying cells from Excel/LibreOffice gives tab-separated text, so it works. |
+| Excel (.xlsx/.xls/.ods) | file picker | SheetJS 0.18.5 from cdnjs, loaded lazily. First sheet by default, sheet picker if there are several. First non-empty row = headers. **Untested end to end.** |
+| Drag and drop | anywhere on the page | Routed by extension to the loaders above; images go to the picture, `.json` to the template. |
 | SQLite | file picker + SQL box | sql.js (asm build) from cdnjs, loaded lazily. Lists tables and views, and preselects one whose name looks like fauna/bone/zoo/nisp/spec. Any SELECT works, so joins and GROUP BY can be done here. Whole file is loaded into memory. **Untested end to end** (see CLAUDE.md). |
 | Picture | file picker | Any image the browser can show (PNG, JPG, SVG, WebP). Stored as a data URL inside the template. Existing outlines are scaled to the new size. |
 | Template | JSON file picker | Replaces the current template (undoable). |
@@ -35,11 +37,11 @@ English variants. Options:
 
 ## Out
 
-| What | How now (artifact) | Better outside the sandbox |
+| What | Standalone (Pages / local file) | Embedded (claude.ai artifact) |
 |---|---|---|
-| Shaded picture | "Picture to save" renders a PNG (≤2400 px wide, legend included) in a dialog; user right-clicks/long-presses to save | real PNG and SVG downloads. SVG is better for publication. |
-| Results | "Copy results CSV" → clipboard: `region,nisp,percent,elements_matched`, plus unmapped rows | file download |
-| Template | "Copy template" → clipboard JSON; autosaved to `localStorage['zooreg.fish1']` | download `.json`; consider a templates folder or a library of species templates |
+| Shaded picture | downloads PNG (≤2400 px wide, legend included) and SVG (vector, best for publication) | PNG shown in a dialog to save manually |
+| Results | downloads `region-map-<filter>-<date>.csv`: `region,nisp,percent,elements_matched`, plus unmapped rows (UTF-8 with BOM so Excel reads å/ä/ö) | copied to clipboard |
+| Template | downloads `region-template-<date>.json`; always autosaved to `localStorage['zooreg.fish1']` | copied to clipboard |
 
 `localStorage` is per browser and per origin. Clearing browser data loses it, and on `file://` URLs
 browsers treat origin differently (Chrome shares one origin for all local files, Firefox scopes per file).

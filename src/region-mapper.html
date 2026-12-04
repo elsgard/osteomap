@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Skeletal Region Mapper</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#4b1d6e">
 <style>
 /* VOICE: a quiet osteology-lab instrument, precise and calm
    IDEA: a recording sheet with a skeleton plate, shaded by hand in ink
    PICTURE: the skeleton plate itself, regions shaded by share of NISP
-   COLOUR and TYPE: white sheet, graphite ink, bone #e9e2d3, one violet ink ramp for data, orange for selection; Archivo + IBM Plex Sans
+   COLOUR and TYPE: white sheet, graphite ink, bone #e9e2d3, one violet ink ramp for data, orange for selection; system UI fonts (no external font requests)
    LAYOUT: plate large on the left, three numbered panels on the right; stacks on phones */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17181b,#ecebe7);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#dcdde0,#33353b);--soft:light-dark(#f4f4f5,#1c1d21);--sel:#e8590c;--acc:light-dark(#4b1d6e,#c9a6ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:inherit;letter-spacing:-.01em;line-height:1.05;margin:0;text-wrap:balance}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button,.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--soft);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 button:disabled{opacity:.4;cursor:default}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -47,7 +48,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
 </style>
 <header>
   <h1>Skeletal region mapper</h1>
-  <p>Draw body regions on any skeleton picture, map element names to them, load NISP from a CSV export or SQLite database, and see each region's share.</p>
+  <p>Draw body regions on any skeleton picture, map element names to them, load NISP from CSV, Excel or a SQLite database, and see each region's share.</p>
 </header>
 <main>
 <section class="stage">
@@ -69,7 +70,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;p
 <style>
 .panel{border-top:2px solid var(--ink);padding:14px 0 22px}
 .panel h2{font-size:22px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
-.panel h2 b{font-size:15px;color:var(--mute);font-weight:500;font-family:"IBM Plex Sans",sans-serif}
+.panel h2 b{font-size:15px;color:var(--mute);font-weight:500;font-family:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chips button{min-height:38px;padding:0 10px;font-size:15px}
 .chips button.cur{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel)}
@@ -82,6 +83,7 @@ textarea{min-height:110px;resize:vertical}
 .muted{color:var(--mute);font-size:14px}
 details{margin-top:10px}summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .sample{font-size:13px;color:var(--mute);margin:6px 0 0}
+body.drop{outline:4px dashed var(--sel);outline-offset:-8px}
 </style>
 <section>
   <div class="panel">
@@ -95,12 +97,15 @@ details{margin-top:10px}summary{cursor:pointer;min-height:36px;display:flex;alig
     <div class="row" style="margin-top:0">
       <label class="btn">CSV / TSV file<input id="csvIn" type="file" accept=".csv,.tsv,.txt,text/csv" hidden></label>
       <label class="btn">SQLite file<input id="dbIn" type="file" accept=".sqlite,.sqlite3,.db,.gpkg" hidden></label>
+      <label class="btn">Excel file<input id="xlsIn" type="file" accept=".xlsx,.xls,.ods" hidden></label>
       <button id="sample">Sample data</button>
     </div>
     <details><summary>Paste rows from a spreadsheet or query result</summary>
       <textarea id="paste" placeholder="element;nisp&#10;dentary;21&#10;cleithrum;16"></textarea>
       <div class="row"><button id="usePaste">Use pasted rows</button></div>
     </details>
+    <p class="sample">You can also drop any of these files, a picture or a template anywhere on the page. Files are read on your computer and never uploaded.</p>
+    <div id="sheetBox" hidden><label class="f" style="margin-top:12px">Sheet<select id="sheet"></select></label></div>
     <div id="sqlBox" hidden>
       <label class="f" style="margin-top:12px">Table<select id="tbl"></select></label>
       <label class="f" style="margin-top:10px">SQL query<textarea id="sql" style="min-height:80px"></textarea></label>
@@ -121,7 +126,7 @@ details{margin-top:10px}summary{cursor:pointer;min-height:36px;display:flex;alig
   <div class="panel">
     <h2>3 Results <b id="sum"></b></h2>
     <div id="res" class="muted">Load data to see each region's share.</div>
-    <div class="row"><button id="cpCsv">Copy results CSV</button><button id="cpTpl">Copy template</button>
+    <div class="row"><button id="cpCsv">Copy results CSV</button><button id="cpTpl">Copy template</button><button id="svgBtn" hidden>Save picture (SVG)</button>
       <label class="btn">Load template<input id="tplIn" type="file" accept=".json,application/json" hidden></label></div>
     <p class="sample">A template holds the picture, the outlines and the element lists, so it can be reused for every assemblage of that species.</p>
   </div>
@@ -269,7 +274,7 @@ function plate(exp){
     if(!r.polys.length)return;const big=r.polys.reduce((a,b)=>Math.abs(area(b))>Math.abs(area(a))?b:a);const[c0,c1]=r.lab||centroid(big);
     const R=stats&&stats.res[i];const t1=R?pf(R.p)+'%':'',t2=r.name;
     const halo=`paint-order="stroke" stroke="#fff" stroke-width="${4*k}" stroke-linejoin="round"`;
-    s+=`<g pointer-events="none" font-family="IBM Plex Sans,Arial,sans-serif" text-anchor="middle" fill="#17181b">`;
+    s+=`<g pointer-events="none" font-family="Segoe UI,Roboto,Arial,sans-serif" text-anchor="middle" fill="#17181b">`;
     if(t1)s+=`<text x="${c0}" y="${c1}" font-size="${17*k}" font-weight="700" ${halo}>${esc(t1)}</text>`;
     s+=`<text x="${c0}" y="${c1+(t1?15:5)*k}" font-size="${11.5*k}" ${halo}>${esc(t2)}</text></g>`;
   });
@@ -378,12 +383,12 @@ function fillVals(){const c=$('#cF').value;const vals=c?[...new Set(data.rows.ma
   $('#vF').innerHTML=`<option value="\u0000all">(all)</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v||'(empty)')}</option>`).join('');$('#vF').disabled=!c}
 $('#cF').onchange=()=>{fillVals();update()};['#cEl','#cN','#vF'].forEach(s=>$(s).onchange=()=>update());
 document.querySelectorAll('input[name=den]').forEach(r=>r.onchange=()=>update());
-$('#csvIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#sqlBox').hidden=true;setData(parseCSV(await f.text()),f.name);e.target.value=''};
-$('#usePaste').onclick=()=>{const t=$('#paste').value;if(t.trim()){$('#sqlBox').hidden=true;setData(parseCSV(t),'pasted')}};
+$('#csvIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#sqlBox').hidden=$('#sheetBox').hidden=true;setData(parseCSV(await f.text()),f.name);e.target.value=''};
+$('#usePaste').onclick=()=>{const t=$('#paste').value;if(t.trim()){$('#sqlBox').hidden=$('#sheetBox').hidden=true;setData(parseCSV(t),'pasted')}};
 
 function loadSqlJs(){return new Promise((ok,no)=>{if(window.initSqlJs)return ok(window.initSqlJs);const s=document.createElement('script');
   s.src='https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm-memory-growth.js';s.onload=()=>ok(window.initSqlJs);s.onerror=()=>no(new Error('Could not load the SQLite reader'));document.body.appendChild(s)})}
-$('#dbIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('#sqlBox').hidden=false;$('#sqlMsg').textContent='Opening '+f.name+'…';
+$('#dbIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('#sqlBox').hidden=false;$('#sheetBox').hidden=true;$('#sqlMsg').textContent='Opening '+f.name+'…';
   try{const init=await loadSqlJs();const SQL=await init();sqlDb=new SQL.Database(new Uint8Array(await f.arrayBuffer()));
     const t=sqlDb.exec("SELECT name FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name");const names=t.length?t[0].values.map(v=>v[0]):[];
     $('#tbl').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');const guess=names.find(n=>/fauna|bone|zoo|nisp|spec/i.test(n))||names[0];
@@ -400,24 +405,63 @@ $('#sample').onclick=()=>{const pe={parasphenoid:4,vomer:3,basioccipital:6,front
   const pp={vomer:2,dentary:6,premaxilla:4,maxilla:3,articular:3,preopercle:4,opercle:3,cleithrum:5,ceratohyal:2,'abdominal vertebra':38,'caudal vertebra':51,'fin spine':6,scale:9};
   const rows=[];for(const[e,n]of Object.entries(pe)){rows.push({taxon:'perch',context:'Phase 1',element:e,nisp:String(n)});rows.push({taxon:'perch',context:'Phase 2',element:e,nisp:String(Math.round(n*.6))})}
   for(const[e,n]of Object.entries(pp))rows.push({taxon:'pikeperch',context:'Phase 1',element:e,nisp:String(n)});
-  $('#sqlBox').hidden=true;setData({cols:['taxon','context','element','nisp'],rows},'sample data (invented)')};
+  $('#sqlBox').hidden=$('#sheetBox').hidden=true;setData({cols:['taxon','context','element','nisp'],rows},'sample data (invented)')};
 
-/* ---------- export ---------- */
+/* ---------- excel ---------- */
+let wb=null,wbName='';
+function loadLib(src,name,what){return new Promise((ok,no)=>{if(window[name])return ok(window[name]);const t=document.createElement('script');t.src=src;
+  t.onload=()=>window[name]?ok(window[name]):no(new Error('The '+what+' did not start.'));t.onerror=()=>no(new Error('Could not load the '+what+'. It needs internet the first time.'));document.body.appendChild(t)})}
+const aoa2data=a=>{a=a.filter(r=>r.some(v=>String(v??'').trim()!==''));const cols=(a.shift()||[]).map((c,i)=>String(c??'').trim()||'column '+(i+1));
+  return{cols,rows:a.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]==null?'':String(r[i])])))}};
+function useSheet(){const n=$('#sheet').value;setData(aoa2data(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''})),wbName+' · '+n)}
+$('#xlsIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('#sqlBox').hidden=true;$('#dInfo').textContent='Opening '+f.name+'…';
+  try{const X=await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX','Excel reader');
+    wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});wbName=f.name;
+    $('#sheet').innerHTML=wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('');$('#sheetBox').hidden=wb.SheetNames.length<2;useSheet()}
+  catch(err){$('#dInfo').textContent='no data';show(`<p>${esc(err.message)}</p>`)}};
+$('#sheet').onchange=useSheet;
+
+/* ---------- drag and drop: route any file to its loader ---------- */
+function route(f){const ext=f.name.toLowerCase().split('.').pop(),ev={target:{files:[f],value:''}};
+  if(/^(csv|tsv|txt)$/.test(ext))return $('#csvIn').onchange(ev);
+  if(/^(xlsx|xls|ods)$/.test(ext))return $('#xlsIn').onchange(ev);
+  if(/^(sqlite|sqlite3|db|gpkg)$/.test(ext))return $('#dbIn').onchange(ev);
+  if(ext==='json')return $('#tplIn').onchange(ev);
+  if(f.type.startsWith('image/'))return $('#imgIn').onchange(ev);
+  show(`<p>${esc(f.name)}: this tool can't read that kind of file. Use CSV, Excel, SQLite, a picture or a template (.json).</p>`)}
+document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');[...e.dataTransfer.files].forEach(route)});
+
+/* ---------- export ----------
+   Embedded (claude.ai artifact iframe): downloads are blocked, so copy to clipboard / show in a dialog.
+   Standalone (GitHub Pages, local file): real file downloads. */
+const EMBED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function dl(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const ymd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const slug=v=>norm(v).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const base=()=>{const fv=$('#vF').value;return['region-map',$('#cF').value&&fv!=='\u0000all'?slug(fv):'',ymd()].filter(Boolean).join('-')};
 const dlg=$('#dlg');$('#dlgX').onclick=()=>dlg.close();
 function show(html){$('#dlgBody').innerHTML=html;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 async function copy(text,what){try{await navigator.clipboard.writeText(text);show(`<p>${esc(what)} copied to the clipboard.</p>`)}catch(e){show(`<p>Copy this ${esc(what.toLowerCase())}:</p><textarea readonly>${esc(text)}</textarea>`)}}
 $('#cpCsv').onclick=()=>{if(!stats)return show('<p>Load data first.</p>');const q=v=>/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  const lines=['region,nisp,percent,elements_matched',...st.regions.map((r,i)=>[q(r.name),fmt(stats.res[i].n),stats.res[i].p.toFixed(2),q(stats.res[i].els.join('; '))].join(',')),...stats.un.map(u=>['(not mapped)',fmt(u[1]),'',q(u[0])].join(','))];copy(lines.join('\n'),'Results CSV')};
-$('#cpTpl').onclick=()=>copy(JSON.stringify(st),'Template');
+  const lines=['region,nisp,percent,elements_matched',...st.regions.map((r,i)=>[q(r.name),fmt(stats.res[i].n),stats.res[i].p.toFixed(2),q(stats.res[i].els.join('; '))].join(',')),...stats.un.map(u=>['(not mapped)',fmt(u[1]),'',q(u[0])].join(','))];
+  if(EMBED)copy(lines.join('\n'),'Results CSV');else dl(base()+'.csv',new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv'}))};
+$('#cpTpl').onclick=()=>{const j=JSON.stringify(st);if(EMBED)copy(j,'Template');else dl('region-template-'+ymd()+'.json',new Blob([j],{type:'application/json'}))};
 $('#tplIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';try{const t=JSON.parse(await f.text());if(!Array.isArray(t.regions))throw 0;push();st=t;sel=-1;save();update()}catch(_){show('<p>That file is not a region template.</p>')}};
-$('#png').onclick=()=>{const k=st.w/800,lh=46*k;
+function figure(){const k=st.w/800,lh=46*k;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${st.w} ${st.h+lh}" width="${st.w}" height="${st.h+lh}"><rect width="100%" height="100%" fill="#fff"/>${plate(true)}`;
   if(stats){s+=`<defs><linearGradient id="g"><stop offset="0" stop-color="${ramp(0)}"/><stop offset="1" stop-color="${ramp(1)}"/></linearGradient></defs><g font-family="Arial,sans-serif" font-size="${13*k}" fill="#333"><text x="${20*k}" y="${st.h+26*k}">0%</text><rect x="${52*k}" y="${st.h+15*k}" width="${200*k}" height="${12*k}" fill="url(#g)"/><text x="${260*k}" y="${st.h+26*k}">${esc(pf(stats.max))}% of ${document.querySelector('input[name=den]:checked').value==='a'?'all':'mapped'} NISP (n = ${esc(fmt(document.querySelector('input[name=den]:checked').value==='a'?stats.all:stats.mapped))})</text></g>`}
-  s+='</svg>';const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);const im=new Image();
-  im.onload=()=>{let out=url;try{const c=document.createElement('canvas'),sc=Math.min(3,2400/st.w);c.width=st.w*sc;c.height=(st.h+lh)*sc;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/png')}catch(e){}
+  return{svg:s+'</svg>',w:st.w,h:st.h+lh}}
+$('#svgBtn').onclick=()=>dl(base()+'.svg',new Blob([figure().svg],{type:'image/svg+xml'}));
+$('#png').onclick=()=>{const F=figure(),url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(F.svg),im=new Image();
+  im.onload=()=>{let out=url;const c=document.createElement('canvas'),sc=Math.min(3,2400/F.w);c.width=F.w*sc;c.height=F.h*sc;
+    try{c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(!EMBED)return c.toBlob(b=>b?dl(base()+'.png',b):show('<p>The picture could not be rendered.</p>'),'image/png');out=c.toDataURL('image/png')}catch(e){}
     show(`<p style="margin-top:0">Right-click or long-press the picture to save or copy it.</p><img src="${out}" alt="Skeleton shaded by share of NISP per region">`)};
   im.onerror=()=>show('<p>The picture could not be rendered.</p>');im.src=url};
 
+if(!EMBED){$('#cpCsv').textContent='Save results CSV';$('#cpTpl').textContent='Save template';$('#png').textContent='Save picture (PNG)';$('#svgBtn').hidden=false;
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
 update();
 }
 </script>

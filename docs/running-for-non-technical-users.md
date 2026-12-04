@@ -27,6 +27,11 @@ no configuration, nothing that breaks when the browser updates, and data that st
 - Data entry for them stays "export CSV from the database, open it here". Give them a one-page instruction
   sheet with screenshots for their specific database.
 
+**Status:** route B is implemented. The Pages workflow, real downloads, drag-and-drop, Excel import, a PWA
+manifest and a service worker (offline after first visit, including the cached sql.js/SheetJS) are all in place,
+and Google Fonts have been removed. Still to do for route C: a release script that inlines sql.js and SheetJS so a
+single file works offline from a USB stick.
+
 ## UX work for this audience
 
 - First-run guide: three numbered steps already exist in the UI. Add a short "How to" panel with pictures.

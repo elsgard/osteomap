@@ -4,7 +4,7 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 
 ## Verify first
 
-- **SQLite import is untested end to end** (the prototyping sandbox couldn't reach cdnjs). Run
+- **SQLite and Excel import are untested end to end** (the prototyping sandbox couldn't reach cdnjs). Run
   `tests/smoke_test.py` with internet. The sample `fish_specimens.sqlite` should auto-select the view
   `fauna_flat`, pick "(count rows)" and give 939 NISP for perch.
 
@@ -26,14 +26,14 @@ Roughly prioritised. "Bug" means wrong behaviour; the rest are gaps.
 - Side (L/R) split, or MNE/MNI per region when the data has side/portion.
 - Synonym table per database (see data-io.md).
 - Species template library and a picker; import of pre-segmented SVG templates (one id'd path per element).
-- Real file downloads (PNG, SVG, CSV, JSON) outside the artifact sandbox.
 - Compare two assemblages side by side, or small multiples by phase (the filter already selects one value).
 - Unit tests for `parseCSV`, `toRe` and `compute` (pure functions, easy to extract).
 
 ## Housekeeping
 
-- Self-host fonts or use system fonts (GDPR, offline).
-- Vendor sql.js for the offline build.
+- Single-file offline build: inline sql.js and SheetJS (the PWA already covers offline after a first online visit).
+- Bump `CACHE` in `sw.js` on each release, or users may see a stale page until the next reload.
+- Add CITATION.cff, a licence (MIT/GPL?) and a Zenodo DOI before the paper.
 - The built-in perch drawing is an original schematic: perch-like proportions, about 41 vertebrae, spiny
   and soft dorsal fins. It is not a published osteological plate. Replace it with a licensed plate if one is used in publications.
 - All sample data is invented.

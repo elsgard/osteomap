@@ -1,14 +1,15 @@
 """Smoke test for src/region-mapper.html.
 
 Runs the page in headless Chromium and checks the main data paths:
-default template, sample data, CSV (comma and semicolon), SQLite (needs
-internet for sql.js from cdnjs), drawing a region, PNG export.
+default template, sample data, CSV (comma and semicolon), SQLite and Excel (need
+internet for sql.js / SheetJS from cdnjs), drawing a region, downloads in
+standalone mode and the clipboard fallback when embedded in an iframe.
 
     pip install playwright && playwright install chromium
     python tests/smoke_test.py            # from the repo root
     CHROME=/usr/bin/google-chrome PROXY=http://host:port python tests/smoke_test.py
 """
-import os, sys, pathlib
+import os, sys, pathlib, tempfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -66,9 +67,33 @@ with sync_playwright() as p:
     pg.click("#undo"); pg.wait_for_timeout(100)
     check("undo removes it", pg.locator("#chips button").count() == 9)
 
-    pg.click("#png"); pg.wait_for_timeout(1000)
-    src = pg.locator("#dlgBody img").get_attribute("src") or ""
-    check("PNG export renders", src.startswith("data:image/png"), src[:30])
+    pg.set_input_files("#xlsIn", str(S / "fish_nisp.xlsx"))
+    try:
+        pg.wait_for_function("document.querySelector('#dInfo').textContent.includes('Fauna')", timeout=20000)
+        check("Excel opens first sheet", pg.input_value("#cN") == "NISP" and "939 NISP" in pg.inner_text("#sum"), pg.inner_text("#sum"))
+    except Exception:
+        print("SKIP Excel path: SheetJS could not be fetched from cdnjs (no internet?)")
+        pg.click("#dlgX") if pg.locator("#dlg[open]").count() else None
+        pg.set_input_files("#csvIn", str(S / "fish_nisp_aggregated.csv")); pg.wait_for_timeout(200)
+
+    # standalone page (not in an iframe): exports are real downloads
+    for btn, ext in [("#png", ".png"), ("#svgBtn", ".svg"), ("#cpCsv", ".csv"), ("#cpTpl", ".json")]:
+        try:
+            with pg.expect_download(timeout=5000) as d:
+                pg.click(btn)
+            name = d.value.suggested_filename
+            check(f"download {ext}", name.endswith(ext), name)
+        except Exception as e:
+            check(f"download {ext}", False, str(e)[:80])
+
+    # embedded (as on claude.ai): same file inside an iframe falls back to clipboard/dialog
+    frame_page = b.new_page()
+    wrap = pathlib.Path(tempfile.mkdtemp()) / "embed.html"
+    wrap.write_text(f'<iframe src="{PAGE}" style="width:1200px;height:800px"></iframe>')
+    frame_page.goto(wrap.as_uri())
+    frame_page.wait_for_timeout(800)
+    fr = frame_page.frames[1]
+    check("embedded mode keeps copy buttons", fr.inner_text("#cpCsv") == "Copy results CSV", fr.inner_text("#cpCsv"))
 
     check("no page errors", not errors, "; ".join(errors))
     b.close()

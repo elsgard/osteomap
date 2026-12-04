@@ -15,8 +15,11 @@ The user:
 5. sees each region shaded by its share of NISP, with a table and a list of unmapped element names,
 6. saves the result as a PNG, copies a results CSV, and saves/loads the region "template" as JSON.
 
-It currently runs as a hosted Claude artifact (a sandboxed iframe on claude.ai). That is why some
-choices look unusual (see `docs/architecture.md`, "Why it looks like this").
+The same file runs in two modes, detected at load (`EMBED = window.self !== window.top`):
+
+- **Standalone** (GitHub Pages, local file): real file downloads (PNG, SVG, CSV, JSON), and a service worker
+  for offline use/installation as a PWA (https or localhost only). `.github/workflows/pages.yml` deploys it.
+- **Embedded** (claude.ai artifact, a sandboxed iframe): downloads are blocked, so exports go to the clipboard or a dialog.
 
 ## Goals for this session (from the owner, Jonatan)
 
@@ -33,10 +36,13 @@ if he hasn't already answered them. The answers drive most of the decisions.
 
 ```
 src/region-mapper.html        the whole app (HTML + CSS + JS in one file)
+src/sw.js, manifest.webmanifest, icon*   PWA bits for the Pages build
+.github/workflows/pages.yml   assembles _site/ from src/ + samples/ and deploys to Pages
 samples/                      test data (all invented)
   fish_nisp_aggregated.csv    taxon,context,element,nisp: one row per element and context
   fish_nisp_semicolon.csv     same, semicolon-separated, Swedish headers, BOM (Excel-in-Sweden style)
   fish_specimens.sqlite       normalised: taxon, context, specimen tables + view fauna_flat (1 row per specimen)
+  fish_nisp.xlsx              same data as an Excel workbook (sheet "Fauna" + a "Notes" sheet)
   fish_perch_template.json    the built-in perch template as the app exports it
 tests/smoke_test.py           Playwright smoke test of the main paths
 docs/architecture.md          state, data flow, code map, design decisions
@@ -47,12 +53,15 @@ docs/known-issues-and-next-steps.md       bugs, gaps, ideas, roughly prioritised
 
 ## Run and test
 
-- Open `src/region-mapper.html` in a browser. Nothing else is needed, except internet for the
-  SQLite reader (sql.js is loaded from cdnjs on demand) and for the web fonts (cosmetic).
+- Open `src/region-mapper.html` in a browser. Nothing else is needed, except internet the first time
+  a SQLite or Excel file is opened (sql.js and SheetJS load from cdnjs on demand; the service worker caches them).
+- To try the Pages build with the service worker: copy src/ as the workflow does into a folder and run
+  `python3 -m http.server` there, then open http://localhost:8000.
 - Tests: `pip install playwright && playwright install chromium && python tests/smoke_test.py`
   (env `CHROME=/path/to/chrome` to use a system Chrome).
-- **The SQLite path has not been tested end to end.** The prototyping sandbox could not reach
-  cdnjs, so the test skips it. Run the smoke test on a machine with internet first. If it fails,
+- **The SQLite and Excel paths have not been tested end to end.** The prototyping sandbox could not reach
+  cdnjs, so the test skips them. Downloads, drag-and-drop, the iframe fallback and offline loading through the
+  service worker were tested. Run the smoke test on a machine with internet first. If it fails,
   that's the first bug to fix.
 
 ## Conventions in the current code
