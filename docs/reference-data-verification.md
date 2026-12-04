@@ -76,6 +76,6 @@ Write the explanation for each difference in `comparison.md`. "Close enough" is 
 Record in `docs/approvals.md` (section "Reference data verification"): who ran it, which datasets, the tool
 version (commit) and the outcome.
 
-| Dataset (citation + DOI) | Run by (name, title) | Date | Commit | Result (match / explained differences / fail) |
+| Dataset (citation + DOI) | Run by (name + title, both required) | Date | Commit | Result (match / explained differences / fail) |
 |---|---|---|---|---|
 | | | | | |

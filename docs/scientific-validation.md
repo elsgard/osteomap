@@ -188,7 +188,7 @@ Expected: mapped = 72, all = 82.
 Record each sign-off in `docs/approvals.md` too (name, role, affiliation, commit reviewed, evidence).
 That log is the source of truth; this table is a summary.
 
-| Section | Checked by (name, title) | Date | Commit reviewed | Outcome / changes required |
+| Section | Checked by (name + title, both required) | Date | Commit reviewed | Outcome / changes required |
 |---|---|---|---|---|
 | 1 Measure | | | | |
 | 2 Input | | | | |

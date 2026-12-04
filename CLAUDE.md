@@ -38,8 +38,10 @@ What you must do:
   `docs/approvals.md` (scientific, technical, reference data or text). For each approval, ask for: the approver's name and title (e.g. "PhD student in archaeology",
   "Senior lecturer", "Research engineer"), affiliation if any,
   the date, exactly what was approved (scope), which version (commit) they reviewed, and where the approval is
-  documented (email, signed PDF, PR review). Then add a row. There is **no required degree or role**: whoever Jonatan
-  names is recorded, with the title as given. The log exists so readers can see who approved what and judge it
+  documented (email, signed PDF, PR review). Then add a row. There is **no required degree or role**, but **the approver
+  must state their own name and title**. Both are mandatory. If either is missing, or it comes only from
+  someone else's description, the approval is not recorded and does not count: ask Jonatan to get it from
+  the approver (in the evidence, e.g. their email or signature). The log exists so readers can see who approved what and judge it
   for themselves. Never invent or infer an approver or a title, and never record your own (Claude's) review as an approval.
 - **When you change approved content**, say so explicitly: name the approval it invalidates and add a
   "needs re-approval" note to the log. Approval covers the reviewed commit only.

@@ -2,12 +2,15 @@
 
 A record of **who approved what, and for which version**. Scientific content, the technical
 verification of the code, the end-to-end check against peer-reviewed data, and the text that explains the tool all need a named approver before release.
-No particular degree or role is required: record who approved and their title, as they give it, so readers
-can judge for themselves. Only add entries here when
+No particular degree or role is required, but **every approver must state their own name and title**.
+Both fields are mandatory, and the evidence must show the approver giving them (e.g. in their own email or
+signature). An approval without both is not valid and is not recorded. Record the title exactly as stated,
+so readers can judge for themselves. Only add entries here when
 the person has actually approved. Never fill them in on anyone's behalf.
 
 Rules:
 
+- **Name and Title are required in every row** and must come from the approver themselves.
 - One row per approval. Never edit or delete old rows; if something is withdrawn or superseded, add a new row saying so.
 - **Version** is the git commit hash (short form) the approver reviewed. Approval covers that version only.
   If the approved content changes afterwards, it needs a new approval.
